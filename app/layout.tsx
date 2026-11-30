@@ -153,7 +153,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', 'G-PSD3RNQKRH', { page_path: window.location.pathname });
+            gtag('config', 'G-PSD3RNQKRH', { page_path: window.location.pathname, linker: { domains: ['crestwellgetaways.com', 'app.crestwelltravels.com'], accept_incoming: true } });
           `}
         </Script>
         <Script id="utm-capture" strategy="afterInteractive">{`
