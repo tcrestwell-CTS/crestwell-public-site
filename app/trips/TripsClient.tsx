@@ -30,6 +30,16 @@ export default function TripsClient({ initialTrips = [] }: { initialTrips?: Feat
       .finally(() => setLoading(false));
   }, [initialTrips.length]);
 
+  const filteredForTracking = activeCategory === 'all' ? trips : trips.filter(t => t.trip_type === activeCategory);
+  useEffect(() => {
+    if (loading || filteredForTracking.length === 0 || typeof window === 'undefined') return;
+    const items = filteredForTracking.map((t, i) => ({ item_id: (t as any).slug || t.id, item_name: t.trip_name, item_category: t.trip_type || undefined, index: i }));
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: 'view_item_list', ecommerce: { item_list_name: activeCategory === 'all' ? 'Featured Trips' : `Featured Trips: ${activeCategory}`, items } });
+    if (typeof window.gtag === 'function') window.gtag('event', 'view_item_list', { item_list_name: activeCategory === 'all' ? 'Featured Trips' : `Featured Trips: ${activeCategory}`, items });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, activeCategory, trips.length]);
+
   const filtered = activeCategory === 'all'
     ? trips
     : trips.filter(t => t.trip_type === activeCategory);
