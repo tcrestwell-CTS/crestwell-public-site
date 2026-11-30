@@ -70,7 +70,7 @@ export function travelClubWelcomeHtml(firstName?: string | null): string {
         </td></tr>
 
         <tr><td style="background:#faf8f3;padding:20px 32px;font-family:${font};font-size:12px;line-height:1.6;color:${MUTED};">
-          You're receiving this because you joined the Crestwell Travel Club at crestwellgetaways.com. To stop receiving emails, just reply with &ldquo;unsubscribe&rdquo;.
+          You're receiving this because you joined the Crestwell Travel Club at crestwellgetaways.com. To stop receiving emails, just reply with &ldquo;unsubscribe&rdquo;.<br>Questions? <a href="mailto:info@crestwellgetaways.com" style="color:${MUTED};text-decoration:underline;">info@crestwellgetaways.com</a>
         </td></tr>
       </table>
     </td></tr>
