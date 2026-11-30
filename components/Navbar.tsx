@@ -39,6 +39,7 @@ const SERVICES = [
 // Top-level nav — 6 items (was 11)
 const navItems = [
   { label: 'Featured Trips', href: '/trips' },
+  { label: 'Travel Club',    href: '/travel-club' },
   { label: 'Travel Tips',    href: '/blog' },
   { label: 'About Us',       href: '/about' },
   { label: 'FAQ',            href: '/faq' },

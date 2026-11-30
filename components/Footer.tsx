@@ -68,6 +68,7 @@ export default function Footer() {
               {[
                 { label: 'Home', href: '/' },
                 { label: 'Featured Trips', href: '/trips' },
+                { label: 'Travel Club', href: '/travel-club' },
                 { label: 'Excursions', href: '/excursions' },
                 { label: 'Domestic Travel', href: '/domestic-travel' },
                 { label: 'Vacations by Rail', href: '/vacations-by-rail' },
