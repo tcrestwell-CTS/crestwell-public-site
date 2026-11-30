@@ -3,6 +3,7 @@
 // then sends a plain welcome email. Requires the travel_club_members table.
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { travelClubWelcomeHtml } from '@/lib/emails/travel-club-welcome';
 
 const INTERESTS = ['cruise', 'resort', 'international', 'luxury', 'group'];
 const TRAVELER_TYPES = ['solo', 'couples', 'family', 'friends'];
@@ -11,7 +12,6 @@ const CONSENT_TEXT =
   'I agree to receive emails from Crestwell Travel Services about new trips, offers and travel ideas. I can unsubscribe at any time.';
 
 const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '') || null;
-const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
 
 export async function POST(request: NextRequest) {
   let body: Record<string, unknown>;
@@ -74,21 +74,7 @@ export async function POST(request: NextRequest) {
       to: email,
       reply_to: 'info@crestwellgetaways.com',
       subject: 'Welcome to the Crestwell Travel Club',
-      html: `
-        <div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;color:#0d1b2a;">
-          <div style="background:#0d1b2a;padding:28px;text-align:center;">
-            <h1 style="color:#c9a84c;font-weight:300;font-size:1.6rem;margin:0;">Crestwell Travel Club</h1>
-          </div>
-          <div style="padding:36px 28px;background:#faf8f3;font-family:sans-serif;font-size:0.95rem;line-height:1.7;color:#334155;">
-            <p>Hi ${esc(first_name || 'there')},</p>
-            <p>You're on the list. You'll hear from us first when we announce new trips and departures, along with destination ideas and offers when we have them.</p>
-            <p>Planning something now? <a href="https://crestwellgetaways.com/request-quote?source=travel-club-welcome" style="color:#0d1b2a;font-weight:600;">Request a free quote</a> or reply to this email and tell us where you'd like to go.</p>
-            <p>Tim Crestwell<br/>Crestwell Travel Services · 888.508.6893</p>
-          </div>
-          <div style="padding:16px 28px;text-align:center;font-family:sans-serif;font-size:0.75rem;color:#94a3b8;">
-            You're receiving this because you joined the Crestwell Travel Club. To unsubscribe, reply with "unsubscribe".
-          </div>
-        </div>`,
+      html: travelClubWelcomeHtml(first_name),
     });
   } catch (err) {
     console.error('[travel-club] welcome email failed:', err); // signup is saved; email is best-effort
