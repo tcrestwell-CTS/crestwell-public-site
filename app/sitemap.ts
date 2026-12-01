@@ -13,6 +13,7 @@ const STATIC_PAGES = [
   { path: '/group-travel',     priority: 0.8,  changeFreq: 'monthly' },
   { path: '/all-inclusive',priority: 0.8,  changeFreq: 'weekly'  },
   { path: '/destinations', priority: 0.9,  changeFreq: 'weekly'  },
+  { path: '/upcoming-trips', priority: 0.8, changeFreq: 'weekly' },
   { path: '/trips',         priority: 0.8,  changeFreq: 'weekly'  },
   { path: '/travel-club',   priority: 0.6,  changeFreq: 'monthly' },
   { path: '/blog',         priority: 0.8,  changeFreq: 'daily'   },

@@ -1,0 +1,149 @@
+import type { GroupTrip } from '@/lib/group-trips';
+import { money, fmtDate, nights } from '@/lib/group-trips';
+import ReserveLink from './ReserveLink';
+
+const navy = 'var(--navy)', gold = 'var(--gold)';
+
+function Section({ title, children, open }: { title: string; children: React.ReactNode; open?: boolean }) {
+  return (
+    <details open={open} className="gt-acc" style={{ borderTop: '1px solid rgba(13,27,42,.12)' }}>
+      <summary style={{ cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '18px 0', fontWeight: 600, fontSize: 16, color: navy }}>
+        {title}<span aria-hidden style={{ color: gold, fontSize: 20 }}>+</span>
+      </summary>
+      <div style={{ padding: '0 0 22px', color: 'var(--text-secondary)', fontSize: 15, lineHeight: 1.7 }}>{children}</div>
+    </details>
+  );
+}
+
+export default function GroupTripView({ t }: { t: GroupTrip }) {
+  const n = nights(t.depart_date, t.return_date);
+  const dep = money(t.deposit_per_person, t.currency);
+  const from = money(t.from_price, t.currency);
+  const soldOut = t.availability === 'sold_out';
+  const ports = Array.isArray(t.ports_of_call) ? t.ports_of_call.join(' · ') : t.ports_of_call;
+  const itinerary = (t.itinerary ?? []).filter((d) => d.title || d.description);
+  const hasPolicy = !!t.terms;
+  const btn: React.CSSProperties = { display: 'block', textAlign: 'center', padding: '15px 20px', borderRadius: 10, fontWeight: 700, textDecoration: 'none', fontSize: 16 };
+  const reserveLabel = soldOut ? 'Sold out — ask about the waitlist' : 'Reserve My Spot';
+  const reserveHref = soldOut ? `/contact?trip=${encodeURIComponent(t.name)}` : t.booking_url;
+
+  return (
+    <article style={{ background: 'linear-gradient(var(--navy) 84px, var(--cream) 84px)', paddingTop: 84, paddingBottom: 96 }}>
+      <style>{`.gt-acc summary::-webkit-details-marker{display:none}.gt-acc[open] summary span{transform:rotate(45deg)}@media(min-width:900px){.gt-bar{display:none!important}}`}</style>
+      <div style={{ maxWidth: 820, margin: '0 auto' }}>
+        <div style={{ position: 'relative', aspectRatio: '16/9', background: navy, borderRadius: '0 0 18px 18px', overflow: 'hidden' }}>
+          {t.cover_image_url && <img src={t.cover_image_url} alt={t.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+        </div>
+
+        <div style={{ padding: '28px 22px 0' }}>
+          {t.collection && <div style={{ letterSpacing: '.16em', fontSize: 12, textTransform: 'uppercase', color: 'var(--slate)', fontWeight: 600 }}>Crestwell {t.collection}</div>}
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,5vw,44px)', color: navy, margin: '8px 0 6px', lineHeight: 1.1 }}>{t.name}</h1>
+          <p style={{ color: 'var(--slate)', margin: 0, fontSize: 15 }}>
+            {[n ? `${n} nights` : null, 'Hosted group trip', fmtDate(t.depart_date) && `Departs ${fmtDate(t.depart_date)}`].filter(Boolean).join(' · ')}
+          </p>
+          {(t.ship_name || t.depart_port || ports) && (
+            <p style={{ color: 'var(--text-secondary)', margin: '8px 0 0', fontSize: 14 }}>
+              {[t.ship_name, t.depart_port && `Departs ${t.depart_port}`, ports].filter(Boolean).join(' · ')}
+            </p>
+          )}
+
+          {(from || dep) && (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 28 }}>
+              {from && <div><div style={{ fontSize: 13, color: 'var(--slate)' }}>Starting from</div><div style={{ fontSize: 32, fontWeight: 700, color: navy }}>{from}</div><div style={{ fontSize: 13, color: 'var(--slate)' }}>Per person{t.taxes_fees_per_person ? ` + ${money(t.taxes_fees_per_person, t.currency)} taxes & fees` : ''}</div></div>}
+              {dep && <div><div style={{ fontSize: 13, color: 'var(--slate)' }}>Reserve with</div><div style={{ fontSize: 32, fontWeight: 700, color: navy }}>{dep}</div><div style={{ fontSize: 13, color: 'var(--slate)' }}>Initial deposit per person</div></div>}
+            </div>
+          )}
+
+          {t.final_payment_due && (
+            <div style={{ background: '#fff', border: '1px solid rgba(13,27,42,.1)', borderRadius: 12, padding: '14px 16px', marginTop: 20 }}>
+              <strong style={{ color: navy }}>Pay over time</strong>
+              <div style={{ fontSize: 14, color: 'var(--text-secondary)', marginTop: 4 }}>Secure your spot with the deposit. The remaining balance is due by {fmtDate(t.final_payment_due)}.</div>
+            </div>
+          )}
+
+          <div style={{ display: 'grid', gap: 10, margin: '22px 0 30px' }}>
+            <ReserveLink href={reserveHref} tripName={t.name} placement="hero" className="gt-cta" >
+              <span style={{ ...btn, background: navy, color: '#fff' }}>{reserveLabel}</span>
+            </ReserveLink>
+            <a href={t.details_url} style={{ ...btn, border: `1px solid ${navy}`, color: navy, fontWeight: 600 }}>View full trip details</a>
+          </div>
+
+          {t.description && <p style={{ fontSize: 16, lineHeight: 1.7, color: 'var(--text-secondary)', marginBottom: 28 }}>{t.description}</p>}
+
+          {t.gallery.length > 0 && (
+            <>
+              <h2 style={{ fontSize: 20, color: navy, margin: '8px 0 14px' }}>Your Experience</h2>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, marginBottom: 28 }}>
+                {t.gallery.slice(0, 3).map((g, i) => (
+                  <figure key={i} style={{ margin: 0 }}>
+                    <img src={g.url} alt={g.caption || t.name} style={{ width: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: 14 }} />
+                    {g.caption && <figcaption style={{ fontSize: 13, color: 'var(--slate)', marginTop: 6 }}>{g.caption}</figcaption>}
+                  </figure>
+                ))}
+              </div>
+            </>
+          )}
+
+          <div style={{ borderBottom: '1px solid rgba(13,27,42,.12)' }}>
+            {itinerary.length > 0 && (
+              <Section title="Day-by-day itinerary">
+                {itinerary.map((d, i) => <p key={i} style={{ margin: '0 0 12px' }}><strong style={{ color: navy }}>{d.day ? `Day ${d.day}` : ''}{d.day && d.title ? ' · ' : ''}{d.title}</strong>{d.description ? <><br />{d.description}</> : null}</p>)}
+              </Section>
+            )}
+            {t.included.length > 0 && (
+              <Section title="What's included">
+                <ul style={{ margin: 0, paddingLeft: 20 }}>{t.included.map((x, i) => <li key={i}>{x}</li>)}</ul>
+              </Section>
+            )}
+            {t.cabin_options.length > 0 && (
+              <Section title="Cabins and accommodations">
+                {t.cabin_options.map((c) => (
+                  <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '10px 0', borderBottom: '1px dashed rgba(13,27,42,.12)' }}>
+                    <div>
+                      <strong style={{ color: navy }}>{c.category_name}</strong>{c.badge ? <span style={{ marginLeft: 8, fontSize: 11, background: 'var(--gold-pale)', padding: '2px 8px', borderRadius: 99 }}>{c.badge}</span> : null}
+                      {c.description && <div style={{ fontSize: 14 }}>{c.description}</div>}
+                      <div style={{ fontSize: 13, color: 'var(--slate)' }}>
+                        {c.sleeps_max ? `Sleeps up to ${c.sleeps_max}` : ''}{c.remaining != null && !c.sold_out && c.remaining <= 3 ? ` · Only ${c.remaining} left` : ''}
+                      </div>
+                    </div>
+                    <div style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                      {c.sold_out ? <strong style={{ color: '#a33' }}>Sold out</strong> : <><strong style={{ color: navy }}>{money(c.price_per_person, t.currency)}</strong><div style={{ fontSize: 12, color: 'var(--slate)' }}>per person{c.price_period === 'per_night' ? ' / night' : ''}</div></>}
+                    </div>
+                  </div>
+                ))}
+              </Section>
+            )}
+            {(dep || t.final_payment_due) && (
+              <Section title="Payment schedule">
+                <ul style={{ margin: 0, paddingLeft: 20 }}>
+                  {dep && <li><strong>At booking:</strong> {dep} per person deposit</li>}
+                  {t.final_payment_due && <li><strong>{fmtDate(t.final_payment_due)}:</strong> remaining balance due</li>}
+                </ul>
+              </Section>
+            )}
+            {t.host?.name && (
+              <Section title="Meet your trip host">
+                <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+                  {t.host.avatar_url && <img src={t.host.avatar_url} alt={t.host.name} style={{ width: 64, height: 64, borderRadius: '50%', objectFit: 'cover' }} />}
+                  <div><strong style={{ color: navy }}>{t.host.name}</strong><div>{t.host.agency}</div>
+                    <div style={{ fontSize: 13, color: 'var(--slate)' }}>{[t.host.asta_number && `ASTA ${t.host.asta_number}`, t.host.clia_number && `CLIA ${t.host.clia_number}`].filter(Boolean).join(' · ')}</div></div>
+                </div>
+              </Section>
+            )}
+            {hasPolicy && <Section title="Cancellation and travel protection"><div style={{ whiteSpace: 'pre-line' }}>{t.terms}</div></Section>}
+            {t.sections.map((x, i) => (
+              <Section key={i} title={x.title}><div style={{ whiteSpace: 'pre-line' }}>{x.content}</div></Section>
+            ))}
+          </div>
+
+          {t.contact?.phone && <p style={{ fontSize: 14, color: 'var(--slate)', marginTop: 22 }}>Questions? Call {t.contact.phone}{t.contact.email ? ` or email ${t.contact.email}` : ''}.</p>}
+        </div>
+      </div>
+
+      <div className="gt-bar" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, background: '#fff', borderTop: '1px solid rgba(13,27,42,.12)', padding: '10px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 9999 }}>
+        <div>{dep && !soldOut && <><div style={{ fontSize: 12, color: 'var(--slate)' }}>Reserve from</div><div style={{ fontSize: 20, fontWeight: 700, color: navy }}>{dep}</div></>}</div>
+        <ReserveLink href={reserveHref} tripName={t.name} placement="sticky_mobile"><span style={{ display: 'block', background: navy, color: '#fff', padding: '13px 22px', borderRadius: 10, fontWeight: 700 }}>{soldOut ? 'Join waitlist' : 'Reserve My Spot'}</span></ReserveLink>
+      </div>
+    </article>
+  );
+}
