@@ -1,6 +1,8 @@
 import type { GroupTrip } from '@/lib/group-trips';
 import { money, fmtDate, nights } from '@/lib/group-trips';
 import ReserveLink from './ReserveLink';
+import PaymentPlan from './PaymentPlan';
+import { finalPaymentDate } from '@/lib/payment-schedule';
 import { looksLikeHtml, sanitizeRichText } from '@/lib/rich-text';
 
 const navy = 'var(--navy)', gold = 'var(--gold)';
@@ -18,6 +20,7 @@ function Section({ title, children, open }: { title: string; children: React.Rea
 
 export default function GroupTripView({ t }: { t: GroupTrip }) {
   const n = nights(t.depart_date, t.return_date);
+  const finalDue = t.final_payment_due || (t.depart_date ? finalPaymentDate(t.depart_date) : null);
   const dep = money(t.deposit_per_person, t.currency);
   const from = money(t.from_price, t.currency);
   const soldOut = t.availability === 'sold_out';
@@ -55,10 +58,10 @@ export default function GroupTripView({ t }: { t: GroupTrip }) {
             </div>
           )}
 
-          {t.final_payment_due && (
+          {finalDue && (
             <div style={{ background: '#fff', border: '1px solid rgba(13,27,42,.1)', borderRadius: 12, padding: '14px 16px', marginTop: 20 }}>
               <strong style={{ color: navy }}>Pay over time</strong>
-              <div style={{ fontSize: 14, color: 'var(--text-secondary)', marginTop: 4 }}>Secure your spot with the deposit. The remaining balance is due by {fmtDate(t.final_payment_due)}.</div>
+              <div style={{ fontSize: 14, color: 'var(--text-secondary)', marginTop: 4 }}>Secure your spot with the deposit. Pay the rest in monthly payments. The final balance is due by {fmtDate(finalDue)}.</div>
             </div>
           )}
 
@@ -116,12 +119,15 @@ export default function GroupTripView({ t }: { t: GroupTrip }) {
                 ))}
               </Section>
             )}
-            {(dep || t.final_payment_due) && (
+            {dep && t.depart_date && t.cabin_options.some((c) => !c.sold_out && c.price_per_person != null) && (
               <Section title="Payment schedule">
-                <ul style={{ margin: 0, paddingLeft: 20 }}>
-                  {dep && <li><strong>At booking:</strong> {dep} per person deposit</li>}
-                  {t.final_payment_due && <li><strong>{fmtDate(t.final_payment_due)}:</strong> remaining balance due</li>}
-                </ul>
+                <PaymentPlan
+                  options={t.cabin_options.filter((c) => c.price_per_person != null).map((c) => ({ id: c.id, name: c.category_name, price: c.price_per_person as number, sold_out: c.sold_out }))}
+                  taxes={t.taxes_fees_per_person ?? 0}
+                  deposit={t.deposit_per_person as number}
+                  departDate={t.depart_date}
+                  currency={t.currency}
+                />
               </Section>
             )}
             {t.host?.name && (
