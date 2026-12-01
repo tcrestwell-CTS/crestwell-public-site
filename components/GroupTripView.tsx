@@ -1,6 +1,7 @@
 import type { GroupTrip } from '@/lib/group-trips';
 import { money, fmtDate, nights } from '@/lib/group-trips';
 import ReserveLink from './ReserveLink';
+import { looksLikeHtml, sanitizeRichText } from '@/lib/rich-text';
 
 const navy = 'var(--navy)', gold = 'var(--gold)';
 
@@ -29,7 +30,7 @@ export default function GroupTripView({ t }: { t: GroupTrip }) {
 
   return (
     <article style={{ background: 'linear-gradient(var(--navy) 84px, var(--cream) 84px)', paddingTop: 84, paddingBottom: 96 }}>
-      <style>{`.gt-acc summary::-webkit-details-marker{display:none}.gt-acc[open] summary span{transform:rotate(45deg)}@media(min-width:900px){.gt-bar{display:none!important}}`}</style>
+      <style>{`.gt-acc summary::-webkit-details-marker{display:none}.gt-acc[open] summary span{transform:rotate(45deg)}@media(min-width:900px){.gt-bar{display:none!important}}.gt-rich h2{font-size:22px;color:var(--navy);margin:22px 0 10px;line-height:1.3}.gt-rich h3{font-size:18px;color:var(--navy);margin:18px 0 8px}.gt-rich p{margin:0 0 14px}.gt-rich p:last-child{margin-bottom:0}.gt-rich ul,.gt-rich ol{margin:0 0 14px;padding-left:22px}.gt-rich li{margin:4px 0}.gt-rich hr{border:0;border-top:1px solid var(--border,#e5e7eb);margin:22px 0}.gt-rich strong{color:var(--text-primary,inherit)}.gt-rich a{color:var(--navy);text-decoration:underline}`}</style>
       <div style={{ maxWidth: 820, margin: '0 auto' }}>
         <div style={{ position: 'relative', aspectRatio: '16/9', background: navy, borderRadius: '0 0 18px 18px', overflow: 'hidden' }}>
           {t.cover_image_url && <img src={t.cover_image_url} alt={t.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
@@ -68,7 +69,9 @@ export default function GroupTripView({ t }: { t: GroupTrip }) {
             <a href={t.details_url} style={{ ...btn, border: `1px solid ${navy}`, color: navy, fontWeight: 600 }}>View full trip details</a>
           </div>
 
-          {t.description && <p style={{ fontSize: 16, lineHeight: 1.7, color: 'var(--text-secondary)', marginBottom: 28 }}>{t.description}</p>}
+          {t.description && (looksLikeHtml(t.description)
+            ? <div className="gt-rich" style={{ fontSize: 16, lineHeight: 1.7, color: 'var(--text-secondary)', marginBottom: 28 }} dangerouslySetInnerHTML={{ __html: sanitizeRichText(t.description) }} />
+            : <p style={{ fontSize: 16, lineHeight: 1.7, color: 'var(--text-secondary)', marginBottom: 28, whiteSpace: 'pre-line' }}>{t.description}</p>)}
 
           {t.gallery.length > 0 && (
             <>
@@ -87,7 +90,7 @@ export default function GroupTripView({ t }: { t: GroupTrip }) {
           <div style={{ borderBottom: '1px solid rgba(13,27,42,.12)' }}>
             {itinerary.length > 0 && (
               <Section title="Day-by-day itinerary">
-                {itinerary.map((d, i) => <p key={i} style={{ margin: '0 0 12px' }}><strong style={{ color: navy }}>{d.day ? `Day ${d.day}` : ''}{d.day && d.title ? ' · ' : ''}{d.title}</strong>{d.description ? <><br />{d.description}</> : null}</p>)}
+                {itinerary.map((d, i) => <div key={i} className="gt-rich" style={{ margin: '0 0 12px' }}><strong style={{ color: navy }}>{d.day ? `Day ${d.day}` : ''}{d.day && d.title ? ' · ' : ''}{d.title}</strong>{d.description ? (looksLikeHtml(d.description) ? <div dangerouslySetInnerHTML={{ __html: sanitizeRichText(d.description) }} /> : <><br />{d.description}</>) : null}</div>)}
               </Section>
             )}
             {t.included.length > 0 && (
@@ -101,7 +104,7 @@ export default function GroupTripView({ t }: { t: GroupTrip }) {
                   <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '10px 0', borderBottom: '1px dashed rgba(13,27,42,.12)' }}>
                     <div>
                       <strong style={{ color: navy }}>{c.category_name}</strong>{c.badge ? <span style={{ marginLeft: 8, fontSize: 11, background: 'var(--gold-pale)', padding: '2px 8px', borderRadius: 99 }}>{c.badge}</span> : null}
-                      {c.description && <div style={{ fontSize: 14 }}>{c.description}</div>}
+                      {c.description && (looksLikeHtml(c.description) ? <div className="gt-rich" style={{ fontSize: 14 }} dangerouslySetInnerHTML={{ __html: sanitizeRichText(c.description) }} /> : <div style={{ fontSize: 14 }}>{c.description}</div>)}
                       <div style={{ fontSize: 13, color: 'var(--slate)' }}>
                         {c.sleeps_max ? `Sleeps up to ${c.sleeps_max}` : ''}{c.remaining != null && !c.sold_out && c.remaining <= 3 ? ` · Only ${c.remaining} left` : ''}
                       </div>
