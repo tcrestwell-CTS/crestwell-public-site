@@ -5,13 +5,13 @@ import LeadMagnetForm from '@/components/LeadMagnetForm';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Travel Agent Chattanooga | Cruises & Resorts | Crestwell',
-  description: 'Chattanooga',
+  title: 'Cruise Agency in Chattanooga, TN | Free Cruise Booking | Crestwell',
+  description: 'Chattanooga cruise agency and personal travel advisor. We book cruises, all-inclusive resorts and group trips with no planning fees. ASTA member, CLIA certified. Free quote.',
   alternates: { canonical: 'https://crestwellgetaways.com/travel-agent-chattanooga' },
   openGraph: {
     images: [{ url: 'https://crestwellgetaways.com/images/og-crestwell.png', width: 1200, height: 630, alt: 'Crestwell Travel Services' }],
-    title: 'Travel Agent Chattanooga | Cruises & Resorts | Crestwell',
-    description: 'Chattanooga',
+    title: 'Cruise Agency in Chattanooga, TN | Free Cruise Booking | Crestwell',
+    description: 'Chattanooga cruise agency and personal travel advisor. We book cruises, all-inclusive resorts and group trips with no planning fees. ASTA member, CLIA certified. Free quote.',
     url: 'https://crestwellgetaways.com/travel-agent-chattanooga',
     siteName: 'Crestwell Travel Services',
     type: 'website',
@@ -75,7 +75,7 @@ export default function Page() {
             Serving Metro {d.city} · ASTA Member · CLIA Certified
           </p>
           <h1 className="text-4xl md:text-6xl font-serif font-bold leading-tight mb-6">
-            {d.city}'s Personal Travel Advisor for Cruises & All-Inclusive Getaways
+            {d.city}'s Cruise Agency and Personal Travel Advisor
           </h1>
           <p className="text-xl text-slate-200 mb-8 max-w-3xl">{d.heroSubhead}</p>
           <div className="flex flex-wrap gap-4">
@@ -92,6 +92,12 @@ export default function Page() {
               Call 888.508.6893
             </a>
           </div>
+          <p className="mt-5 text-base text-slate-200">
+            Ready to book now?{' '}
+            <Link href="/cruises" className="underline underline-offset-4 hover:text-white">Search cruises</Link>
+            {' '}or see{' '}
+            <Link href="/upcoming-trips" className="underline underline-offset-4 hover:text-white">upcoming group trips</Link>.
+          </p>
           <p className="mt-8 text-sm text-slate-300">
             ⭐⭐⭐⭐⭐ Rated 5.0 by {d.city} travelers · ASTA Member · CLIA Certified · Carnival Diamond Expert
           </p>
