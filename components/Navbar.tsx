@@ -40,7 +40,7 @@ const SERVICES = [
 // Upcoming Trips · Signature Experiences · Cruises ▾ · Luxury Travel · Destinations ▾ · Travel Club · Manage Booking · [Plan My Vacation]
 // Services, Travel Tips, About, FAQ and Contact now live in the footer.
 const navBefore = [
-  { label: 'Upcoming Trips',        href: '/trips' },
+  { label: 'Upcoming Trips',        href: '/upcoming-trips' },
   { label: 'Signature Experiences', href: '/signature-experiences' },
 ];
 const navMid = [
@@ -152,7 +152,7 @@ export default function Navbar() {
           {/* Desktop Nav */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 20 }} className="desktop-nav">
 
-            <Link href="/trips" className="nav-link" style={{ color: pathname === '/trips' || pathname?.startsWith('/trips/') ? 'var(--gold)' : undefined }}>Upcoming Trips</Link>
+            <Link href="/upcoming-trips" className="nav-link" style={{ color: pathname?.startsWith('/upcoming-trips') || pathname === '/trips' || pathname?.startsWith('/trips/') ? 'var(--gold)' : undefined }}>Upcoming Trips</Link>
 
             <Link href="/signature-experiences" className="nav-link" style={{ color: pathname === '/signature-experiences' || pathname?.startsWith('/signature-experiences/') ? 'var(--gold)' : undefined }}>Signature Experiences</Link>
 
