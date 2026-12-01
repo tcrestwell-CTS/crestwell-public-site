@@ -137,7 +137,7 @@ function trackQuoteClick(location: 'result_card' | 'none_fit' | 'no_matches' | '
   }
 }
 
-export default function CruiseFinderSearch() {
+export default function CruiseFinderSearch({ variant = 'hero' }: { variant?: 'hero' | 'bar' }) {
   const [query, setQuery] = useState('');
   const [state, setState] = useState<SearchState>('idle');
   const [results, setResults] = useState<TritonResult[]>([]);
@@ -192,7 +192,39 @@ export default function CruiseFinderSearch() {
 
   return (
     <>
+      {/* ── COMPACT BAR (used on /cruises; same look as the previous search widget) ── */}
+      {variant === 'bar' && (
+        <section style={{ background: 'var(--warm-white)', padding: '28px 32px 36px' }}>
+          <div style={{ maxWidth: 1280, margin: '0 auto' }}>
+            <form onSubmit={handleSubmit} style={{ background: '#dfe5f5', borderRadius: 10, padding: 16 }}>
+              <div className="cw-bar-row">
+                <label className="cw-bar-field">
+                  <span style={{ fontSize: 12, color: '#5b6275', letterSpacing: '.02em' }}>Describe your ideal cruise</span>
+                  <input
+                    value={query}
+                    onChange={e => setQuery(e.target.value)}
+                    placeholder="e.g. Adults-only Caribbean cruise in March, balcony cabin"
+                    maxLength={500}
+                    aria-label="Describe your ideal cruise"
+                    style={{ border: 0, outline: 0, background: 'transparent', fontSize: 17, padding: '4px 0 0', width: '100%', fontFamily: 'var(--font-body)', color: '#222' }}
+                  />
+                </label>
+                <button type="submit" disabled={state === 'loading'} className="cw-bar-btn">
+                  {state === 'loading' ? 'Searching…' : 'Search Cruises'}
+                </button>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+                {EXAMPLE_QUERIES.map((ex, i) => (
+                  <button key={i} type="button" onClick={() => setQuery(ex)} className="cw-bar-chip">{ex}</button>
+                ))}
+              </div>
+            </form>
+          </div>
+        </section>
+      )}
+
       {/* ── HERO / SEARCH ── */}
+      {variant === 'hero' && (
       <section style={{
         position: 'relative', minHeight: '60vh',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -270,6 +302,7 @@ export default function CruiseFinderSearch() {
           </form>
         </div>
       </section>
+      )}
 
       {/* ── LOADING ── */}
       {state === 'loading' && (
@@ -390,6 +423,13 @@ export default function CruiseFinderSearch() {
       )}
 
       <style>{`
+        .cw-bar-row { display: flex; gap: 12px; align-items: stretch; }
+        .cw-bar-field { flex: 1; background: #fff; border-radius: 6px; padding: 9px 14px 10px; display: flex; flex-direction: column; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        .cw-bar-btn { background: linear-gradient(180deg,#5b7cf0,#3f62e0); color: #fff; border: 0; border-radius: 6px; padding: 0 30px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 15px; cursor: pointer; box-shadow: 0 4px 12px rgba(63,98,224,.35); }
+        .cw-bar-btn:disabled { opacity: .7; cursor: not-allowed; }
+        .cw-bar-chip { font-size: 12px; color: #3a4a86; background: rgba(255,255,255,.6); border: 1px solid rgba(63,98,224,.25); border-radius: 99px; padding: 6px 12px; cursor: pointer; text-align: left; }
+        .cw-bar-chip:hover { background: #fff; }
+        @media (max-width: 640px) { .cw-bar-row { flex-direction: column; } .cw-bar-btn { padding: 14px; } }
         .cw-track { height: 6px; background: rgba(13,27,42,0.1); border-radius: 3px; overflow: hidden; }
         .cw-fill {
           height: 100%; border-radius: 3px; transition: width 0.4s linear;
