@@ -67,7 +67,7 @@ export default function Footer() {
             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
               {[
                 { label: 'Home', href: '/' },
-                { label: 'Featured Trips', href: '/trips' },
+                { label: 'Upcoming Trips', href: '/trips' },
                 { label: 'Travel Club', href: '/travel-club' },
                 { label: 'Excursions', href: '/excursions' },
                 { label: 'Domestic Travel', href: '/domestic-travel' },
@@ -76,7 +76,9 @@ export default function Footer() {
                 { label: 'Request a Quote', href: '/request-quote' },
                 { label: 'Signature Experiences', href: '/signature-experiences' },
                 { label: 'Manage Your Reservation', href: 'https://app.crestwelltravels.com/client/login', external: true },
+                { label: 'Travel Tips', href: '/blog' },
                 { label: 'About Us', href: '/about' },
+                { label: 'FAQ', href: '/faq' },
                 { label: 'Contact', href: '/contact' },
               ].map(item => (
                 <li key={item.href}>
@@ -104,12 +106,29 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Specialties */}
+          {/* Services */}
           <div>
-            <div className="overline" style={{ marginBottom: 20 }}>Specialties</div>
+            <div className="overline" style={{ marginBottom: 20 }}>Services</div>
             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {['Cruises', 'All-Inclusive Resorts', 'Family Vacations', 'Group Trips', 'Luxury Travel', 'Disney Vacations'].map(s => (
-                <li key={s} style={{ color: 'rgba(255,255,255,0.55)', fontSize: '0.85rem' }}>{s}</li>
+              {[
+                { label: 'Cruises', href: '/cruises' },
+                { label: 'All-Inclusive Resorts', href: '/all-inclusive' },
+                { label: 'Group Travel', href: '/group-travel' },
+                { label: 'Luxury Travel', href: '/luxury-cruises' },
+                { label: 'Veterans & Military Family Travel', href: '/veterans' },
+                { label: 'Solo Travel', href: '/solo-travel' },
+                { label: 'Car Rental', href: '/car-rental' },
+                { label: 'Financing', href: '/financing' },
+                { label: 'The Circle', href: '/the-circle' },
+              ].map(item => (
+                <li key={item.href}>
+                  <Link href={item.href}
+                    style={{ color: 'rgba(255,255,255,0.55)', fontSize: '0.85rem', textDecoration: 'none', transition: 'color 0.2s', letterSpacing: '0.02em' }}
+                    onMouseEnter={e => (e.currentTarget.style.color = 'var(--gold)')}
+                    onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.55)')}>
+                    {item.label}
+                  </Link>
+                </li>
               ))}
             </ul>
           </div>
