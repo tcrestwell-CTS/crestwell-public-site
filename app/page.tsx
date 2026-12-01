@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import FeaturedTrips from '@/components/FeaturedTrips';
+import UpcomingTripsStrip from '@/components/UpcomingTripsStrip';
 import TrustpilotWidget from '@/components/TrustpilotWidget';
 import NewsletterSection from '@/components/NewsletterSection';
 import PartnerLogos from '@/components/PartnerLogos';
@@ -56,7 +57,7 @@ export default function HomePage() {
       <BlackFridayPopup />
       <TripPopup />
       {/* ── HERO ── */}
-      <section style={{ position: 'relative', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', background: 'var(--navy)' }}>
+      <section style={{ position: 'relative', minHeight: '78vh', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', background: 'var(--navy)' }}>
         <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(https://images.unsplash.com/photo-1618064541372-289bdb6f5b7b?w=1800&q=80)', backgroundSize: 'cover', backgroundPosition: 'center', opacity: 1.0 }} aria-hidden="true" />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(13,27,42,0.3) 0%, rgba(13,27,42,0.6) 60%, rgba(13,27,42,0.95) 100%)' }} />
         <div style={{ position: 'relative', textAlign: 'center', padding: '0 24px', maxWidth: 860, zIndex: 1 }}>
@@ -69,14 +70,23 @@ export default function HomePage() {
             Personalized travel experiences for families, couples, and groups. Cruises, all-inclusive resorts, and beyond — all expertly curated for you.
           </p>
           <div className="animate-fade-up delay-300" style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link href="/request-quote" className="btn-primary" style={{ textDecoration: 'none' }}>Request a Free Quote</Link>
-            <Link href="/destinations" className="btn-outline" style={{ textDecoration: 'none' }}>Explore Destinations</Link>
+            <Link href="/upcoming-trips" className="btn-primary" style={{ textDecoration: 'none' }}>View Upcoming Trips</Link>
+            <Link href="/cruises" className="btn-outline" style={{ textDecoration: 'none' }}>Search Cruises</Link>
+          </div>
+          <div className="animate-fade-up delay-300" style={{ marginTop: 22, fontSize: '0.9rem', color: 'rgba(255,255,255,0.75)' }}>
+            <Link href="/request-quote" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 4 }}>Request a free quote</Link>
+            <span style={{ margin: '0 12px', opacity: 0.5 }}>·</span>
+            <Link href="/destinations" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 4 }}>Explore destinations</Link>
           </div>
         </div>
         <div style={{ position: 'absolute', bottom: 40, left: '50%', transform: 'translateX(-50%)', opacity: 0.5 }}>
           <div style={{ width: 1, height: 48, background: 'linear-gradient(180deg, transparent, var(--gold))' }} />
         </div>
       </section>
+
+      {/* ── BOOKABLE FIRST: live group trips, then featured trips ── */}
+      <UpcomingTripsStrip />
+      <FeaturedTrips />
 
       {/* ── HERO SLIDER ── */}
       <TravelHeroSlider />
@@ -195,9 +205,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* ── FEATURED DESTINATIONS — client island ── */}
-      <FeaturedTrips />
 
       {/* ── CTA BANNER ── */}
       <section style={{ background: 'var(--navy)', position: 'relative', overflow: 'hidden', padding: '80px 32px', textAlign: 'center' }}>
