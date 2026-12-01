@@ -57,14 +57,14 @@ export default function HomePage() {
       <BlackFridayPopup />
       <TripPopup />
       {/* ── HERO ── */}
-      <section style={{ position: 'relative', minHeight: '78vh', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', background: 'var(--navy)' }}>
+      <section style={{ position: 'relative', minHeight: 'min(78vh, 760px)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', background: 'var(--navy)' }}>
         <div style={{ position: 'absolute', inset: 0, backgroundImage: 'url(https://images.unsplash.com/photo-1618064541372-289bdb6f5b7b?w=1800&q=80)', backgroundSize: 'cover', backgroundPosition: 'center', opacity: 1.0 }} aria-hidden="true" />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(13,27,42,0.3) 0%, rgba(13,27,42,0.6) 60%, rgba(13,27,42,0.95) 100%)' }} />
-        <div style={{ position: 'relative', textAlign: 'center', padding: '0 24px', maxWidth: 860, zIndex: 1 }}>
+        <div style={{ position: 'relative', textAlign: 'center', padding: '120px 24px 72px', maxWidth: 1100, zIndex: 1 }}>
           <div className="overline animate-fade-up" style={{ marginBottom: 24 }}>Georgia · Tennessee · Alabama · Florida</div>
-          <h1 className="font-display animate-fade-up delay-100" style={{ fontSize: 'clamp(3rem, 7vw, 6rem)', fontWeight: 300, color: 'white', lineHeight: 1.08, letterSpacing: '-0.01em', marginBottom: 28 }}>
+          <h1 className="font-display animate-fade-up delay-100" style={{ fontSize: 'clamp(2.1rem, 4.4vw, 4rem)', fontWeight: 300, color: 'white', lineHeight: 1.1, letterSpacing: '-0.01em', marginBottom: 28, textWrap: 'balance' }}>
             Book Your Next Cruise or Getaway<br />
-            <em style={{ color: 'var(--gold-light)' }}>With an Advisor Handling the Details</em>
+            <em style={{ color: 'var(--gold-light)' }}>Planned by a Personal Advisor</em>
           </h1>
           <p className="animate-fade-up delay-200" style={{ fontSize: '1.05rem', color: 'rgba(255,255,255,0.7)', lineHeight: 1.75, marginBottom: 48, maxWidth: 560, margin: '0 auto 48px' }}>
             Crestwell plans cruises, all-inclusive resorts, and group trips for families, couples, and groups. Pick a trip, or tell us what you want, with no planning fees.
