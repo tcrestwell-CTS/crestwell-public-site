@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import options from '@/lib/cruise-search-options.json';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 // Mirrors the shape returned by app/api/triton/route.ts (score already
@@ -138,7 +137,7 @@ function trackQuoteClick(location: 'result_card' | 'none_fit' | 'no_matches' | '
   }
 }
 
-export default function CruiseFinderSearch({ variant = 'hero' }: { variant?: 'hero' | 'bar' }) {
+export default function CruiseFinderSearch() {
   const [query, setQuery] = useState('');
   const [state, setState] = useState<SearchState>('idle');
   const [results, setResults] = useState<TritonResult[]>([]);
@@ -146,46 +145,9 @@ export default function CruiseFinderSearch({ variant = 'hero' }: { variant?: 'he
   const [searchedAt, setSearchedAt] = useState('');
   const [lastQuery, setLastQuery] = useState('');
 
-  // Dropdown fields (bar variant) are turned into a plain-language request for Triton.
-  const [fDest, setFDest] = useState('');
-  const [fPort, setFPort] = useState('');
-  const [fLine, setFLine] = useState('');
-  const [fDate, setFDate] = useState('');
-  const [fDur, setFDur] = useState('');
-  const monthOptions = (() => {
-    const out: string[] = [];
-    const d = new Date(); d.setDate(1);
-    for (let i = 0; i < 24; i++) { out.push(d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })); d.setMonth(d.getMonth() + 1); }
-    return out;
-  })();
-
-  function composeQuery(): string {
-    const parts = [
-      fDest ? `${fDest} cruise` : 'Cruise',
-      fPort ? `departing from ${fPort}` : '',
-      fLine ? `on ${fLine}` : '',
-      fDate ? `sailing in ${fDate}` : '',
-      fDur ? `${fDur} nights` : '',
-    ].filter(Boolean);
-    return parts.join(', ').replace('Cruise,', 'Cruise');
-  }
-
-  async function handleBarSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!fDest && !fPort && !fLine && !fDate && !fDur) {
-      setState('error');
-      setErrorMessage('Choose at least one option: a destination, departure port, cruise line, date or length.');
-      return;
-    }
-    const q = composeQuery();
-    setQuery(q);
-    await handleSubmit(e, q.length < 10 ? `${q} cruise options` : q);
-  }
-
-  async function handleSubmit(e: React.FormEvent, override?: string) {
-    e.preventDefault();
-    const q = (override ?? query).trim();
-    if (q.length < 10) {
+    if (query.trim().length < 10) {
       setState('error');
       setErrorMessage('Tell us a little more — at least a few words about who’s going and when.');
       return;
@@ -199,7 +161,7 @@ export default function CruiseFinderSearch({ variant = 'hero' }: { variant?: 'he
       const res = await fetch('/api/triton', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: q }),
+        body: JSON.stringify({ query: query.trim() }),
       });
 
       const data = await res.json().catch(() => ({}));
@@ -220,7 +182,7 @@ export default function CruiseFinderSearch({ variant = 'hero' }: { variant?: 'he
       const finalResults = Array.isArray(payload.results) ? payload.results : [];
       setResults(finalResults);
       setSearchedAt(now);
-      setLastQuery(q);
+      setLastQuery(query.trim());
       setState(finalResults.length > 0 ? 'results' : 'empty');
     } catch {
       setState('error');
@@ -230,59 +192,7 @@ export default function CruiseFinderSearch({ variant = 'hero' }: { variant?: 'he
 
   return (
     <>
-      {/* ── COMPACT BAR (used on /cruises; same look as the previous search widget) ── */}
-      {variant === 'bar' && (
-        <section style={{ background: 'var(--warm-white)', padding: '28px 32px 36px' }}>
-          <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-            <form onSubmit={handleBarSubmit} style={{ background: '#dfe5f5', borderRadius: 10, padding: 16 }}>
-              <div className="cw-bar-row">
-                <label className="cw-bar-field">
-                  <span className="cw-bar-label">Destination</span>
-                  <select value={fDest} onChange={e => setFDest(e.target.value)} className="cw-bar-input">
-                    <option value="">Destinations</option>
-                    {options.destinations.map(x => <option key={x} value={x}>{x}</option>)}
-                  </select>
-                </label>
-                <label className="cw-bar-field">
-                  <span className="cw-bar-label">Departure Port</span>
-                  <input list="cw-ports" value={fPort} onChange={e => setFPort(e.target.value)} placeholder="Departure Ports" className="cw-bar-input" autoComplete="off" />
-                  <datalist id="cw-ports">{options.ports.map(x => <option key={x} value={x} />)}</datalist>
-                </label>
-                <label className="cw-bar-field">
-                  <span className="cw-bar-label">Cruise Line</span>
-                  <select value={fLine} onChange={e => setFLine(e.target.value)} className="cw-bar-input">
-                    <option value="">Cruise Lines</option>
-                    {options.vendors.map(x => <option key={x} value={x}>{x}</option>)}
-                  </select>
-                </label>
-                <label className="cw-bar-field">
-                  <span className="cw-bar-label">Travel Date</span>
-                  <select value={fDate} onChange={e => setFDate(e.target.value)} className="cw-bar-input">
-                    <option value="">Any date</option>
-                    {monthOptions.map(x => <option key={x} value={x}>{x}</option>)}
-                  </select>
-                </label>
-                <label className="cw-bar-field">
-                  <span className="cw-bar-label">Duration</span>
-                  <select value={fDur} onChange={e => setFDur(e.target.value)} className="cw-bar-input">
-                    <option value="">Any length</option>
-                    <option value="2 to 4">0 - 4 Nights</option>
-                    <option value="5 to 7">5 - 7 Nights</option>
-                    <option value="8 to 11">8 - 11 Nights</option>
-                    <option value="12 or more">12+ Nights</option>
-                  </select>
-                </label>
-                <button type="submit" disabled={state === 'loading'} className="cw-bar-btn">
-                  {state === 'loading' ? 'Searching…' : 'Search Cruises'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </section>
-      )}
-
       {/* ── HERO / SEARCH ── */}
-      {variant === 'hero' && (
       <section style={{
         position: 'relative', minHeight: '60vh',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -360,7 +270,6 @@ export default function CruiseFinderSearch({ variant = 'hero' }: { variant?: 'he
           </form>
         </div>
       </section>
-      )}
 
       {/* ── LOADING ── */}
       {state === 'loading' && (
@@ -481,16 +390,6 @@ export default function CruiseFinderSearch({ variant = 'hero' }: { variant?: 'he
       )}
 
       <style>{`
-        .cw-bar-row { display: flex; gap: 12px; align-items: stretch; }
-        .cw-bar-label { font-size: 12px; color: #5b6275; letter-spacing: .02em; }
-        .cw-bar-input { border: 0; outline: 0; background: transparent; font-size: 17px; padding: 4px 0 0; width: 100%; font-family: var(--font-body); color: #222; }
-        .cw-bar-field { flex: 1; min-width: 0; background: #fff; border-radius: 6px; padding: 9px 14px 10px; display: flex; flex-direction: column; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-        .cw-bar-btn { background: linear-gradient(180deg,#5b7cf0,#3f62e0); color: #fff; border: 0; border-radius: 6px; padding: 0 30px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 15px; cursor: pointer; box-shadow: 0 4px 12px rgba(63,98,224,.35); }
-        .cw-bar-btn:disabled { opacity: .7; cursor: not-allowed; }
-        .cw-bar-chip { font-size: 12px; color: #3a4a86; background: rgba(255,255,255,.6); border: 1px solid rgba(63,98,224,.25); border-radius: 99px; padding: 6px 12px; cursor: pointer; text-align: left; }
-        .cw-bar-chip:hover { background: #fff; }
-        @media (max-width: 1000px) { .cw-bar-row { flex-wrap: wrap; } .cw-bar-field { flex: 1 1 45%; } .cw-bar-btn { flex: 1 1 100%; } }
-        @media (max-width: 640px) { .cw-bar-row { flex-direction: column; } .cw-bar-field { flex: none; } .cw-bar-btn { padding: 14px; } }
         .cw-track { height: 6px; background: rgba(13,27,42,0.1); border-radius: 3px; overflow: hidden; }
         .cw-fill {
           height: 100%; border-radius: 3px; transition: width 0.4s linear;
