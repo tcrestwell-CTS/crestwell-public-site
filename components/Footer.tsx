@@ -67,7 +67,7 @@ export default function Footer() {
             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
               {[
                 { label: 'Home', href: '/' },
-                { label: 'Upcoming Trips', href: '/trips' },
+                { label: 'Upcoming Trips', href: '/upcoming-trips' },
                 { label: 'Travel Club', href: '/travel-club' },
                 { label: 'Excursions', href: '/excursions' },
                 { label: 'Domestic Travel', href: '/domestic-travel' },

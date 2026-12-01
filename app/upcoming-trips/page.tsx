@@ -16,6 +16,7 @@ export default async function Page() {
       <div style={{ maxWidth: 1000, margin: '0 auto' }}>
         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 44, color: 'var(--navy)' }}>Upcoming Group Trips</h1>
         <p style={{ color: 'var(--text-secondary)', maxWidth: 560 }}>Travel with a Crestwell host. Reserve with a deposit and pay the balance on a schedule.</p>
+        <p style={{ marginTop: 12, fontSize: 15 }}><Link href="/trips" style={{ color: 'var(--navy)', fontWeight: 600 }}>Browse all featured trips →</Link></p>
         {trips.length === 0 ? (
           <p style={{ marginTop: 32 }}>New group trips are being added. <Link href="/plan" style={{ color: 'var(--navy)', fontWeight: 600 }}>Tell us where you want to go</Link>.</p>
         ) : (
