@@ -36,14 +36,19 @@ const SERVICES = [
   { label: 'Signature Experiences',  href: '/signature-experiences', icon: '🥂' },
 ];
 
-// Top-level nav — 6 items (was 11)
-const navItems = [
-  { label: 'Featured Trips', href: '/trips' },
+// Top-level nav (matches the recommended structure):
+// Upcoming Trips · Signature Experiences · Cruises ▾ · Luxury Travel · Destinations ▾ · Travel Club · Manage Booking · [Plan My Vacation]
+// Services, Travel Tips, About, FAQ and Contact now live in the footer.
+const navBefore = [
+  { label: 'Upcoming Trips',        href: '/trips' },
+  { label: 'Signature Experiences', href: '/signature-experiences' },
+];
+const navMid = [
+  { label: 'Luxury Travel', href: '/luxury-cruises' },
+];
+const navAfter: { label: string; href: string; external?: boolean }[] = [
   { label: 'Travel Club',    href: '/travel-club' },
-  { label: 'Travel Tips',    href: '/blog' },
-  { label: 'About Us',       href: '/about' },
-  { label: 'FAQ',            href: '/faq' },
-  { label: 'Contact',        href: '/contact' },
+  { label: 'Manage Booking', href: 'https://app.crestwelltravels.com/client/login', external: true },
 ];
 
 // ─── Shared dropdown styles ───────────────────────────────────────────────────
@@ -103,8 +108,8 @@ export default function Navbar() {
     setMenuOpen(false);
   }, [pathname]);
 
-  const isDestActive = pathname?.startsWith('/destinations') || pathname?.startsWith('/trips');
-  const isCruiseActive = pathname?.startsWith('/cruises') || pathname?.startsWith('/cruise-lines') || pathname?.startsWith('/luxury-cruises') || pathname?.startsWith('/cruise-finder');
+  const isDestActive = pathname?.startsWith('/destinations');
+  const isCruiseActive = pathname?.startsWith('/cruises') || pathname?.startsWith('/cruise-lines') || pathname?.startsWith('/cruise-finder');
 
   const dropdownTrigger = (label: string, isActive: boolean, isOpen: boolean, onClick: () => void, onHover: () => void) => (
     <button
@@ -147,6 +152,10 @@ export default function Navbar() {
           {/* Desktop Nav */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 20 }} className="desktop-nav">
 
+            <Link href="/trips" className="nav-link" style={{ color: pathname === '/trips' || pathname?.startsWith('/trips/') ? 'var(--gold)' : undefined }}>Upcoming Trips</Link>
+
+            <Link href="/signature-experiences" className="nav-link" style={{ color: pathname === '/signature-experiences' || pathname?.startsWith('/signature-experiences/') ? 'var(--gold)' : undefined }}>Signature Experiences</Link>
+
             {/* ── Cruises dropdown ── */}
             <div ref={cruiseRef} style={{ position: 'relative' }}>
               {dropdownTrigger('Cruises', isCruiseActive, cruiseOpen, () => setCruiseOpen(o => !o), () => setCruiseOpen(true))}
@@ -186,8 +195,7 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* ── Featured Trips ── */}
-            <Link href="/trips" className="nav-link" style={{ color: pathname === '/trips' ? 'var(--gold)' : undefined }}>Featured Trips</Link>
+            <Link href="/luxury-cruises" className="nav-link" style={{ color: pathname === '/luxury-cruises' || pathname?.startsWith('/luxury-cruises/') ? 'var(--gold)' : undefined }}>Luxury Travel</Link>
 
             {/* ── Destinations dropdown ── */}
             <div ref={destRef} style={{ position: 'relative' }}>
@@ -236,47 +244,10 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* ── Services dropdown ── */}
-            <div ref={servicesRef} style={{ position: 'relative' }}>
-              {dropdownTrigger('Services', ['/all-inclusive','/group-travel','/veterans','/vacations-by-rail','/domestic-travel','/excursions','/solo-travel','/financing'].some(h => pathname.startsWith(h)), servicesOpen, () => setServicesOpen(o => !o), () => setServicesOpen(true))}
-              {servicesOpen && (
-                <div onMouseLeave={() => setServicesOpen(false)} style={{ ...dropdownBox, minWidth: 240 }}>
-                  <div style={dropdownArrow} />
-                  <div style={{ padding: '10px 20px 8px', borderBottom: '1px solid rgba(201,168,76,0.12)' }}>
-                    <span style={{ fontSize: '0.58rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.3)', fontFamily: 'var(--font-body)' }}>
-                      Travel Services
-                    </span>
-                  </div>
-                  <div style={{ padding: '6px 0 8px' }}>
-                    {SERVICES.map((svc) => (
-                      <Link
-                        key={svc.href}
-                        href={svc.href}
-                        onClick={() => setServicesOpen(false)}
-                        style={{
-                          display: 'flex', alignItems: 'center', gap: 12,
-                          padding: '10px 20px', textDecoration: 'none',
-                          borderLeft: pathname === svc.href ? '2px solid var(--gold)' : '2px solid transparent',
-                          background: pathname === svc.href ? 'rgba(201,168,76,0.08)' : 'transparent',
-                          transition: 'background 0.15s, border-color 0.15s',
-                        }}
-                        onMouseEnter={e => { if (pathname !== svc.href) (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.04)'; }}
-                        onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = pathname === svc.href ? 'rgba(201,168,76,0.08)' : 'transparent'; }}
-                      >
-                        <span style={{ fontSize: '1rem', flexShrink: 0 }}>{svc.icon}</span>
-                        <span style={{ fontSize: '0.84rem', letterSpacing: '0.03em', color: pathname === svc.href ? 'var(--gold)' : 'rgba(255,255,255,0.85)', fontFamily: 'var(--font-body)' }}>
-                          {svc.label}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Remaining nav items */}
-            {navItems.slice(1).map((item) => (
-              <Link key={item.href} href={item.href} className="nav-link">{item.label}</Link>
+            {navAfter.map((item) => item.external ? (
+              <a key={item.href} href={item.href} className="nav-link">{item.label}</a>
+            ) : (
+              <Link key={item.href} href={item.href} className="nav-link" style={{ color: pathname === item.href ? 'var(--gold)' : undefined }}>{item.label}</Link>
             ))}
 
           </div>
@@ -285,6 +256,7 @@ export default function Navbar() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }} className="desktop-nav">
             <a
               href="tel:8885086893"
+              className="nav-phone"
               style={{
                 fontSize: '0.78rem', fontWeight: 600, letterSpacing: '0.04em',
                 color: 'var(--gold)', textDecoration: 'none',
@@ -299,7 +271,7 @@ export default function Navbar() {
               className="btn-primary"
               style={{ fontSize: '0.72rem', padding: '8px 18px', textDecoration: 'none', letterSpacing: '0.08em' }}
             >
-              Get a Quote
+              Plan My Vacation
             </Link>
           </div>
 
@@ -331,6 +303,14 @@ export default function Navbar() {
                 onClick={() => setMenuOpen(false)}>
                 Home
               </Link>
+
+              {navBefore.map((item) => (
+                <Link key={item.href} href={item.href} className="nav-link"
+                  style={{ display: 'block', padding: '16px 0', borderBottom: '1px solid rgba(255,255,255,0.06)', fontSize: '1rem', letterSpacing: '0.05em' }}
+                  onClick={() => setMenuOpen(false)}>
+                  {item.label}
+                </Link>
+              ))}
 
               {/* Cruises accordion */}
               <div style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
@@ -369,6 +349,14 @@ export default function Navbar() {
                   </div>
                 )}
               </div>
+
+              {navMid.map((item) => (
+                <Link key={item.href} href={item.href} className="nav-link"
+                  style={{ display: 'block', padding: '16px 0', borderBottom: '1px solid rgba(255,255,255,0.06)', fontSize: '1rem', letterSpacing: '0.05em' }}
+                  onClick={() => setMenuOpen(false)}>
+                  {item.label}
+                </Link>
+              ))}
 
               {/* Destinations accordion */}
               <div style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
@@ -415,7 +403,12 @@ export default function Navbar() {
               </div>
 
               {/* Remaining items */}
-              {navItems.slice(1).map((item) => (
+              {navAfter.map((item) => item.external ? (
+                <a key={item.href} href={item.href} className="nav-link"
+                  style={{ display: 'block', padding: '16px 0', borderBottom: '1px solid rgba(255,255,255,0.06)', fontSize: '1rem', letterSpacing: '0.05em' }}>
+                  {item.label}
+                </a>
+              ) : (
                 <Link key={item.href} href={item.href} className="nav-link"
                   style={{ display: 'block', padding: '16px 0', borderBottom: '1px solid rgba(255,255,255,0.06)', fontSize: '1rem', letterSpacing: '0.05em' }}
                   onClick={() => setMenuOpen(false)}>
@@ -427,7 +420,7 @@ export default function Navbar() {
                 <Link href="/request-quote" className="btn-primary"
                   style={{ display: 'block', textAlign: 'center', textDecoration: 'none' }}
                   onClick={() => setMenuOpen(false)}>
-                  Get a Quote
+                  Plan My Vacation
                 </Link>
               </div>
             </div>
@@ -436,10 +429,13 @@ export default function Navbar() {
       </div>
 
       <style>{`
-        @media (max-width: 768px) {
+        @media (max-width: 1260px) {
           .desktop-nav { display: none !important; }
           .mobile-menu-btn { display: block !important; }
         }
+        .desktop-nav .nav-link { white-space: nowrap; }
+        @media (max-width: 1400px) { .nav-phone { display: none !important; } }
+        .desktop-nav .btn-primary { white-space: nowrap; }
         @keyframes dropdownFade {
           from { opacity: 0; transform: translateX(-50%) translateY(-6px); }
           to { opacity: 1; transform: translateX(-50%) translateY(0); }
