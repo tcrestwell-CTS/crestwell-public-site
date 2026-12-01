@@ -63,11 +63,11 @@ export default function HomePage() {
         <div style={{ position: 'relative', textAlign: 'center', padding: '0 24px', maxWidth: 860, zIndex: 1 }}>
           <div className="overline animate-fade-up" style={{ marginBottom: 24 }}>Georgia · Tennessee · Alabama · Florida</div>
           <h1 className="font-display animate-fade-up delay-100" style={{ fontSize: 'clamp(3rem, 7vw, 6rem)', fontWeight: 300, color: 'white', lineHeight: 1.08, letterSpacing: '-0.01em', marginBottom: 28 }}>
-            See the World<br />
-            <em style={{ color: 'var(--gold-light)' }}>One Port at a Time</em>
+            Book Your Next Cruise or Getaway<br />
+            <em style={{ color: 'var(--gold-light)' }}>With an Advisor Handling the Details</em>
           </h1>
           <p className="animate-fade-up delay-200" style={{ fontSize: '1.05rem', color: 'rgba(255,255,255,0.7)', lineHeight: 1.75, marginBottom: 48, maxWidth: 560, margin: '0 auto 48px' }}>
-            Personalized travel experiences for families, couples, and groups. Cruises, all-inclusive resorts, and beyond — all expertly curated for you.
+            Crestwell plans cruises, all-inclusive resorts, and group trips for families, couples, and groups. Pick a trip, or tell us what you want, with no planning fees.
           </p>
           <div className="animate-fade-up delay-300" style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link href="/upcoming-trips" className="btn-primary" style={{ textDecoration: 'none' }}>View Upcoming Trips</Link>
