@@ -5,7 +5,6 @@ import type { GroupTripSummary } from '@/lib/group-trips';
 import { money, fmtDate, nights } from '@/lib/group-format';
 import { finalPaymentDate } from '@/lib/payment-schedule';
 import { testimonials } from '@/lib/testimonials';
-import TravelClubForm from '../travel-club/TravelClubForm';
 
 // Set to false to hide per-person prices/deposits on the catalog cards (they remain on the trip pages).
 const SHOW_CARD_PRICING = true;
@@ -98,7 +97,6 @@ export default function UpcomingTripsView({ trips }: { trips: GroupTripSummary[]
         .ut-t{background:#fff;padding:30px;border-top:2px solid var(--gold)}
         .ut-t p{font-family:var(--ut-serif),serif;font-style:italic;color:var(--navy);line-height:1.7;font-size:1rem;margin:0 0 18px}
         .ut-t b{color:var(--navy);font-size:.85rem}
-        .ut-club{background:var(--navy);color:#fff}.ut-club h2{color:#fff}.ut-club .sub{color:rgba(255,255,255,.82);max-width:560px;margin:14px auto 0;line-height:1.7}
         .ut-final{text-align:center}.ut-final h2{font-size:clamp(1.9rem,4vw,3rem);margin:12px 0 28px}
         @media(max-width:1023px){.ut-grid{grid-template-columns:repeat(2,1fr)}.ut-why .g,.ut-steps{grid-template-columns:repeat(2,1fr)}.ut-tgrid{grid-template-columns:1fr 1fr}}
         @media(max-width:639px){.ut-grid,.ut-tgrid,.ut-why .g,.ut-steps{grid-template-columns:1fr}.ut-trust .row{grid-template-columns:1fr;gap:16px}.ut-hero .in{padding:110px 0 64px}.ut-btn{width:100%;text-align:center}}
@@ -218,17 +216,6 @@ export default function UpcomingTripsView({ trips }: { trips: GroupTripSummary[]
           </div>
         </section>
       )}
-
-      <section className="ut-sec ut-club" id="travel-club">
-        <div className="ut-wrap" style={{ maxWidth: 720 }}>
-          <div style={{ textAlign: 'center', marginBottom: 32 }}>
-            <div className="eyebrow">Free to Join</div>
-            <h2 style={{ fontSize: 'clamp(1.9rem,3.6vw,2.8rem)', margin: '12px 0 0' }}>Join the Crestwell Travel Club</h2>
-            <p className="sub">Get first notice of new trips and departures, destination ideas and offers matched to the way you like to travel.</p>
-          </div>
-          <TravelClubForm />
-        </div>
-      </section>
 
       <section className="ut-sec ut-final">
         <div className="ut-wrap">
