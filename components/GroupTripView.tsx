@@ -29,27 +29,33 @@ export default function GroupTripView({ t }: { t: GroupTrip }) {
   const hasPolicy = !!t.terms;
   const btn: React.CSSProperties = { display: 'block', textAlign: 'center', padding: '15px 20px', borderRadius: 10, fontWeight: 700, textDecoration: 'none', fontSize: 16 };
   const reserveLabel = soldOut ? 'Sold out — ask about the waitlist' : 'Reserve My Spot';
+  // Short plain-text excerpt of the description for the hero overlay (full text stays below).
+  const plain = (t.description || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const blurb = plain.length > 240 ? plain.slice(0, 237).replace(/\s+\S*$/, '') + '…' : plain;
   const reserveHref = soldOut ? `/contact?trip=${encodeURIComponent(t.name)}` : t.booking_url;
 
   return (
-    <article style={{ background: 'linear-gradient(var(--navy) 84px, var(--cream) 84px)', paddingTop: 84, paddingBottom: 96 }}>
+    <article style={{ background: 'var(--cream)', paddingBottom: 96 }}>
       <style>{`.gt-acc summary::-webkit-details-marker{display:none}.gt-acc[open] summary span{transform:rotate(45deg)}@media(min-width:900px){.gt-bar{display:none!important}}.gt-rich h2{font-size:22px;color:var(--navy);margin:22px 0 10px;line-height:1.3}.gt-rich h3{font-size:18px;color:var(--navy);margin:18px 0 8px}.gt-rich p{margin:0 0 14px}.gt-rich p:last-child{margin-bottom:0}.gt-rich ul,.gt-rich ol{margin:0 0 14px;padding-left:22px}.gt-rich li{margin:4px 0}.gt-rich hr{border:0;border-top:1px solid var(--border,#e5e7eb);margin:22px 0}.gt-rich strong{color:var(--text-primary,inherit)}.gt-rich a{color:var(--navy);text-decoration:underline}`}</style>
-      <div style={{ maxWidth: 820, margin: '0 auto' }}>
-        <div style={{ position: 'relative', aspectRatio: '16/9', background: navy, borderRadius: '0 0 18px 18px', overflow: 'hidden' }}>
-          {t.cover_image_url && <img src={t.cover_image_url} alt={t.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
-        </div>
-
-        <div style={{ padding: '28px 22px 0' }}>
-          {t.collection && <div style={{ letterSpacing: '.16em', fontSize: 12, textTransform: 'uppercase', color: 'var(--slate)', fontWeight: 600 }}>Crestwell {t.collection}</div>}
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,5vw,44px)', color: navy, margin: '8px 0 6px', lineHeight: 1.1 }}>{t.name}</h1>
-          <p style={{ color: 'var(--slate)', margin: 0, fontSize: 15 }}>
+      {/* Full-width hero: image with the title, trip facts and a short description overlaid */}
+      <header style={{ position: 'relative', minHeight: 'clamp(440px, 68vh, 720px)', display: 'flex', alignItems: 'flex-end', background: navy, overflow: 'hidden' }}>
+        {t.cover_image_url && <img src={t.cover_image_url} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
+        <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(13,27,42,.55) 0%, rgba(13,27,42,.15) 30%, rgba(13,27,42,.82) 100%)' }} />
+        <div style={{ position: 'relative', width: '100%', maxWidth: 1000, margin: '0 auto', padding: '120px 22px 40px', color: '#fff' }}>
+          {t.collection && <div style={{ letterSpacing: '.18em', fontSize: 12, textTransform: 'uppercase', color: 'var(--gold-light, #e3c27a)', fontWeight: 700 }}>Crestwell {t.collection}</div>}
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(34px,6vw,64px)', color: '#fff', margin: '10px 0 10px', lineHeight: 1.05, textShadow: '0 2px 18px rgba(0,0,0,.35)' }}>{t.name}</h1>
+          <p style={{ margin: 0, fontSize: 16, opacity: .95 }}>
             {[n ? `${n} nights` : null, 'Hosted group trip', fmtDate(t.depart_date) && `Departs ${fmtDate(t.depart_date)}`].filter(Boolean).join(' · ')}
           </p>
           {(t.ship_name || t.depart_port || ports) && (
-            <p style={{ color: 'var(--text-secondary)', margin: '8px 0 0', fontSize: 14 }}>
-              {[t.ship_name, t.depart_port && `Departs ${t.depart_port}`, ports].filter(Boolean).join(' · ')}
-            </p>
+            <p style={{ margin: '6px 0 0', fontSize: 14, opacity: .85 }}>{[t.ship_name, t.depart_port && `Departs ${t.depart_port}`, ports].filter(Boolean).join(' · ')}</p>
           )}
+          {blurb && <p style={{ margin: '16px 0 0', maxWidth: 680, fontSize: 'clamp(15px,2vw,18px)', lineHeight: 1.6, opacity: .95 }}>{blurb}</p>}
+        </div>
+      </header>
+
+      <div style={{ maxWidth: 820, margin: '0 auto' }}>
+        <div style={{ padding: '28px 22px 0' }}>
 
           {(from || dep) && (
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 28 }}>
