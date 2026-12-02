@@ -40,6 +40,9 @@ export default async function Page() {
             ))}
           </div>
         )}
+        <div style={{ textAlign: 'center', marginTop: 56 }}>
+          <Link href="/trips" style={{ display: 'inline-block', background: 'var(--navy)', color: '#fff', padding: '15px 36px', fontWeight: 600, fontSize: 15, letterSpacing: '.04em', textDecoration: 'none' }}>View Featured Trips</Link>
+        </div>
       </div>
     </main>
   );
