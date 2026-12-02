@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getGroupTrips, money, fmtDate, nights } from '@/lib/group-trips';
+import { getGroupTrips, fmtDate, nights } from '@/lib/group-trips';
 
 export const revalidate = 300;
 export const metadata: Metadata = {
@@ -22,13 +22,16 @@ export default async function Page() {
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(290px,1fr))', gap: 22, marginTop: 32 }}>
             {trips.map((t) => (
-              <Link key={t.slug} href={`/upcoming-trips/${t.slug}`} style={{ background: '#fff', borderRadius: 16, overflow: 'hidden', textDecoration: 'none', color: 'inherit', boxShadow: '0 2px 14px rgba(13,27,42,.08)' }}>
+              <Link key={t.slug} href={`/upcoming-trips/${t.slug}`} style={{ background: '#fff', borderRadius: 16, overflow: 'hidden', textDecoration: 'none', color: 'inherit', display: 'flex', flexDirection: 'column', boxShadow: '0 2px 14px rgba(13,27,42,.08)' }}>
                 {t.cover_image_url && <img src={t.cover_image_url} alt={t.name} style={{ width: '100%', aspectRatio: '16/10', objectFit: 'cover' }} />}
-                <div style={{ padding: 18 }}>
+                <div style={{ padding: 18, display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
                   {t.collection && <div style={{ fontSize: 11, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--slate)' }}>{t.collection}</div>}
                   <h2 style={{ fontSize: 20, margin: '6px 0', color: 'var(--navy)' }}>{t.name}</h2>
                   <div style={{ fontSize: 14, color: 'var(--slate)' }}>{[fmtDate(t.depart_date, { month: 'short', day: 'numeric', year: 'numeric' }), nights(t.depart_date, t.return_date) ? `${nights(t.depart_date, t.return_date)} nights` : null].filter(Boolean).join(' · ')}</div>
-                  <div style={{ marginTop: 10, fontWeight: 700, color: 'var(--navy)' }}>{t.from_price != null ? `From ${money(t.from_price, t.currency)} pp` : 'Pricing on request'}{t.availability === 'limited' ? ' · Limited' : t.availability === 'sold_out' ? ' · Sold out' : ''}</div>
+                  {t.availability !== 'available' && t.availability !== 'unknown' && (
+                    <div style={{ marginTop: 8, fontSize: 12, fontWeight: 700, color: t.availability === 'sold_out' ? '#a33' : 'var(--gold)', textTransform: 'uppercase', letterSpacing: '.08em' }}>{t.availability === 'sold_out' ? 'Sold out' : 'Limited spots'}</div>
+                  )}
+                  <div style={{ flexGrow: 1, minHeight: 16 }} /><span style={{ display: 'block', textAlign: 'center', background: 'var(--navy)', color: '#fff', padding: '12px 18px', fontWeight: 600, fontSize: 14 }}>Learn More</span>
                 </div>
               </Link>
             ))}
