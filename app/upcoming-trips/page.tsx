@@ -15,7 +15,7 @@ export default async function Page() {
     <main style={{ background: 'var(--cream)', minHeight: '70vh' }}>
       <section style={{ position: 'relative', minHeight: 'clamp(420px, 62vh, 620px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '110px 22px 56px', backgroundImage: "url('/images/upcoming-trips-hero.jpg')", backgroundSize: 'cover', backgroundPosition: 'center 40%' }}>
         <div aria-hidden style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 130, background: 'linear-gradient(rgba(13,27,42,.7), rgba(13,27,42,0))' }} />
-        <div style={{ position: 'relative', background: 'rgba(13,27,42,.72)', backdropFilter: 'blur(2px)', color: '#fff', textAlign: 'center', padding: 'clamp(26px,4vw,48px) clamp(24px,5vw,64px)', maxWidth: 720, width: '100%', borderRadius: 4 }}>
+        <div style={{ position: 'relative', background: 'rgba(13,27,42,.56)', textShadow: '0 1px 12px rgba(0,0,0,.45)', color: '#fff', textAlign: 'center', padding: 'clamp(26px,4vw,48px) clamp(24px,5vw,64px)', maxWidth: 720, width: '100%', borderRadius: 4 }}>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(2.2rem,5vw,3.6rem)', fontWeight: 300, color: '#fff', margin: 0, lineHeight: 1.1 }}>Upcoming Group Trips</h1>
           <p style={{ margin: '14px auto 0', maxWidth: 520, fontSize: 'clamp(15px,2vw,18px)', lineHeight: 1.6, opacity: .95 }}>Travel with a Crestwell host. Reserve with a deposit and pay the balance on a schedule.</p>
           <p style={{ margin: '18px 0 0', fontSize: 15 }}><Link href="/trips" style={{ color: 'var(--gold-light, #e3c27a)', fontWeight: 600, textDecoration: 'none', borderBottom: '1px solid currentColor' }}>Browse all featured trips →</Link></p>
