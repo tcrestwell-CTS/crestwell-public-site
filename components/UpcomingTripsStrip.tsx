@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { GroupTripSummary } from '@/lib/group-trips';
 
-const money = (n: number | null, c = 'USD') => (n == null ? null : new Intl.NumberFormat('en-US', { style: 'currency', currency: c, maximumFractionDigits: 0 }).format(n));
 const date = (d: string | null) => (d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null);
 const nights = (a: string | null, b: string | null) => (a && b ? Math.round((+new Date(b + 'T12:00:00') - +new Date(a + 'T12:00:00')) / 86400000) : null);
 
@@ -22,7 +21,7 @@ export default function UpcomingTripsStrip() {
           <div>
             <div className="overline" style={{ marginBottom: 10 }}>Book a Spot Today</div>
             <h2 className="font-display" style={{ fontSize: 'clamp(1.9rem,3.5vw,2.8rem)', fontWeight: 300, color: 'var(--navy)', margin: 0 }}>Upcoming Group Trips</h2>
-            <p style={{ color: 'var(--text-secondary)', margin: '8px 0 0', maxWidth: 520, lineHeight: 1.7 }}>Hosted by Crestwell. Reserve with a deposit and pay the balance on a schedule.</p>
+            <p style={{ color: 'var(--text-secondary)', margin: '8px 0 0', maxWidth: 520, lineHeight: 1.7 }}>Hosted by Crestwell. See dates, what’s included and how to reserve.</p>
           </div>
           <Link href="/upcoming-trips" style={{ color: 'var(--navy)', fontWeight: 600, textDecoration: 'none', borderBottom: '1px solid var(--gold)', paddingBottom: 2 }}>View all trips →</Link>
         </div>
@@ -34,13 +33,10 @@ export default function UpcomingTripsStrip() {
                 {t.collection && <span style={{ fontSize: '0.65rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--gold)' }}>{t.collection}</span>}
                 <h3 className="font-display" style={{ fontSize: '1.35rem', fontWeight: 400, color: 'var(--navy)', margin: '6px 0 8px' }}>{t.name}</h3>
                 <div style={{ fontSize: '0.85rem', color: 'var(--slate)', marginBottom: 14 }}>{[date(t.depart_date), nights(t.depart_date, t.return_date) ? `${nights(t.depart_date, t.return_date)} nights` : null].filter(Boolean).join(' · ')}</div>
-                <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div>
-                    <div style={{ fontWeight: 600, color: 'var(--navy)' }}>{t.from_price != null ? `From ${money(t.from_price, t.currency)} pp` : 'Pricing on request'}</div>
-                    {t.deposit_per_person != null && <div style={{ fontSize: '0.78rem', color: 'var(--slate)' }}>Reserve with {money(t.deposit_per_person, t.currency)}</div>}
-                  </div>
-                  <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--navy)' }}>{t.availability === 'sold_out' ? 'Sold out' : t.availability === 'limited' ? 'Limited spots →' : 'Reserve →'}</span>
-                </div>
+                {t.availability !== 'available' && t.availability !== 'unknown' && (
+                  <div style={{ marginBottom: 12, fontSize: 12, fontWeight: 700, color: t.availability === 'sold_out' ? '#a33' : 'var(--gold)', textTransform: 'uppercase', letterSpacing: '.08em' }}>{t.availability === 'sold_out' ? 'Sold out' : 'Limited spots'}</div>
+                )}
+                <span style={{ marginTop: 'auto', display: 'block', textAlign: 'center', background: 'var(--navy)', color: '#fff', padding: '12px 18px', fontWeight: 600, fontSize: 14 }}>Learn More</span>
               </div>
             </Link>
           ))}
