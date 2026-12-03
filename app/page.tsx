@@ -9,7 +9,6 @@ import PartnerLogos from '@/components/PartnerLogos';
 import TravelHeroSlider from '@/components/TravelHeroSlider';
 import LeadMagnetForm from '@/components/LeadMagnetForm';
 import TripPopup from '@/components/TripPopup';
-import BlackFridayPopup from '@/components/BlackFridayPopup';
 import { testimonials } from '@/lib/testimonials';
 
 const services = [
@@ -34,7 +33,6 @@ const CITY_SLUGS: Record<string, string> = {
 export default function HomePage() {
   return (
     <>
-      <BlackFridayPopup />
       <TripPopup />
       {/* ── HERO ── */}
       <section style={{ position: 'relative', minHeight: 'min(78vh, 760px)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', background: 'var(--navy)' }}>
