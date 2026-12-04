@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import Image from 'next/image';
+import CookieSettingsLink from './CookieSettingsLink';
 
 const GYG_LINK = 'https://www.getyourguide.com?partner_id=IOXL78H&cmp=share_to_earn';
 
@@ -296,6 +297,7 @@ export default function Footer() {
                 {item.label}
               </Link>
             ))}
+            <CookieSettingsLink style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.75rem' }} />
           </div>
         </div>
       </div>
