@@ -153,15 +153,35 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', 'G-PSD3RNQKRH', { page_path: window.location.pathname, linker: { domains: ['crestwellgetaways.com', 'app.crestwelltravels.com'], accept_incoming: true } });
+            var cfg = { page_path: window.location.pathname, linker: { domains: ['crestwellgetaways.com', 'app.crestwelltravels.com'], accept_incoming: true } };
+            try {
+              var q = new URLSearchParams(window.location.search);
+              // Internal testing switch: visit any page with ?cts_internal=1 once per browser (?cts_internal=0 turns it off).
+              if (q.get('cts_internal') === '1') localStorage.setItem('cts_internal', '1');
+              if (q.get('cts_internal') === '0') localStorage.removeItem('cts_internal');
+              var prod = /^(www\.)?crestwellgetaways\.com$/.test(window.location.hostname);
+              // GA4 'Internal traffic' rule/filter matches traffic_type=internal (manual admin setup).
+              if (localStorage.getItem('cts_internal') === '1' || !prod) cfg.traffic_type = 'internal';
+              // Never send the secure payment-link token to GA4.
+              if (q.has('token')) {
+                q.delete('token');
+                var safe = window.location.origin + window.location.pathname + (q.toString() ? '?' + q.toString() : '');
+                cfg.page_location = safe;
+                gtag('set', 'page_location', safe);
+              }
+            } catch (e) {}
+            gtag('config', 'G-PSD3RNQKRH', cfg);
           `}
         </Script>
         <Script id="utm-capture" strategy="afterInteractive">{`
           (function() {
             try {
               const p = new URLSearchParams(window.location.search);
+              // Internal link tags (popups, on-site promo links) must not overwrite the real acquisition source.
+              var internalSrc = ['site_popup','black_friday_page','crestwellgetaways'];
+              var isInternal = internalSrc.indexOf(p.get('utm_source') || '') !== -1;
               ['gclid','utm_source','utm_medium','utm_campaign','utm_term','utm_content']
-                .forEach(function(k) { const v = p.get(k); if (v) localStorage.setItem(k, v); });
+                .forEach(function(k) { const v = p.get(k); if (v && !(isInternal && k !== 'gclid')) localStorage.setItem(k, v); });
               // First touch: landing page + external referrer, saved once
               if (!localStorage.getItem('cts_landing_page')) {
                 localStorage.setItem('cts_landing_page', window.location.pathname);

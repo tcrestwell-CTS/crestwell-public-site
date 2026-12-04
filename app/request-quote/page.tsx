@@ -187,6 +187,7 @@ function RequestQuoteForm() {
           event: 'generate_lead',
           trip_type: form.trip_type || 'quote_request',
           lead_source: form._triton_query ? 'triton' : (form._cruise_name ? 'cruise' : 'website'),
+          form_type: 'quote_request',
           destination: form.destination || undefined,
         };
 
@@ -201,6 +202,7 @@ function RequestQuoteForm() {
             event_label: form.trip_type || 'quote_request',
             trip_type: form.trip_type,
             lead_source: leadPayload.lead_source,
+            form_type: 'quote_request',
             destination: leadPayload.destination,
             value: 1,
           });

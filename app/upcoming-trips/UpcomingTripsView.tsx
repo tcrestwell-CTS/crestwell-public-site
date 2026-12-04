@@ -1,5 +1,6 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { ga } from '@/lib/ga';
 import Link from 'next/link';
 import type { GroupTripSummary } from '@/lib/group-trips';
 import { money, fmtDate, nights } from '@/lib/group-format';
@@ -35,6 +36,16 @@ export default function UpcomingTripsView({ trips }: { trips: GroupTripSummary[]
   const collections = useMemo(() => Array.from(new Set(trips.map((t) => t.collection).filter(Boolean) as string[])).sort(), [trips]);
   const years = useMemo(() => Array.from(new Set(trips.map((t) => t.depart_date?.slice(0, 4)).filter(Boolean) as string[])).sort(), [trips]);
   const shown = trips.filter((t) => (!coll || t.collection === coll) && (!year || t.depart_date?.startsWith(year)));
+
+  const listName = coll || year ? `Upcoming Group Trips: ${[coll, year].filter(Boolean).join(' ')}` : 'Upcoming Group Trips';
+  useEffect(() => {
+    if (shown.length === 0) return;
+    ga('view_item_list', {
+      item_list_name: listName,
+      items: shown.map((t, i) => ({ item_id: t.slug, item_name: t.name, item_category: 'group_trip', item_category2: t.collection || undefined, index: i, price: t.from_price ?? undefined })),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listName, shown.length]);
 
   const Chip = ({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) => (
     <button type="button" className="ut-chip" aria-pressed={active} onClick={onClick}>{children}</button>
@@ -159,7 +170,8 @@ export default function UpcomingTripsView({ trips }: { trips: GroupTripSummary[]
                 const dep = money(t.deposit_per_person, t.currency);
                 const finalDue = t.depart_date ? fmtDate(finalPaymentDate(t.depart_date)) : null;
                 return (
-                  <Link key={t.slug} href={`/upcoming-trips/${t.slug}`} className="ut-card" aria-label={`${t.name} — view trip details`}>
+                  <Link key={t.slug} href={`/upcoming-trips/${t.slug}`} className="ut-card" aria-label={`${t.name} — view trip details`}
+                    onClick={() => ga('select_item', { item_list_name: listName, trip_id: t.slug, trip_name: t.name, trip_collection: t.collection || undefined, departure_date: t.depart_date || undefined, items: [{ item_id: t.slug, item_name: t.name, item_category: 'group_trip', item_category2: t.collection || undefined, price: t.from_price ?? undefined }] })}>
                     <div className="img">{t.cover_image_url && <img src={t.cover_image_url} alt="" loading="lazy" />}</div>
                     <div className="body">
                       {t.collection && <div className="eyebrow">{t.collection}</div>}

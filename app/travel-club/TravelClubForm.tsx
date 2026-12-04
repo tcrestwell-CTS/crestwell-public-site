@@ -46,10 +46,11 @@ export default function TravelClubForm() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || 'Something went wrong. Please try again.');
-      if (typeof window !== 'undefined') {
+      // Count only a newly created CRM record: not a bot (honeypot filled) and not an already-existing member.
+      if (typeof window !== 'undefined' && data?.success && !data?.existing && !form.website) {
         window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({ event: 'sign_up', method: 'travel_club' });
-        if (typeof window.gtag === 'function') window.gtag('event', 'sign_up', { method: 'travel_club' });
+        window.dataLayer.push({ event: 'sign_up', method: 'travel_club', form_type: 'travel_club' });
+        if (typeof window.gtag === 'function') window.gtag('event', 'sign_up', { method: 'travel_club', form_type: 'travel_club' });
       }
       setDone(true);
     } catch (err) {
