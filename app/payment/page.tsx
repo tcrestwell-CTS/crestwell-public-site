@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Script from 'next/script';
 import TokenGate, { type TokenData } from '@/components/TokenGate';
+import { gaOnce } from '@/lib/ga';
 
 // IP logging helper — fire-and-forget, never blocks payment
 function logIp(page: string, outcome: string, extras: Record<string, unknown> = {}) {
@@ -309,6 +310,17 @@ function PaymentPageInner({ tokenData, token }: { tokenData: TokenData; token: s
       });
       if (stripeError) throw new Error(stripeError.message);
       if (paymentIntent.status === 'succeeded') { logIp('payment', 'succeeded');
+        // GA4 purchase only after Stripe confirms success. No names/emails/trip text: ids and amounts only.
+        gaOnce(paymentIntent.id, 'purchase', {
+          transaction_id: paymentIntent.id,
+          value: (paymentIntent.amount || 0) / 100,
+          currency: String(paymentIntent.currency || 'usd').toUpperCase(),
+          payment_type: paymentType,
+          payment_method: 'card',
+          form_type: 'payment_page',
+          trip_id: searchParams.get('trip_id') || undefined,
+          items: [{ item_id: paymentType === 'package' ? String(selectedPackage) : `payment_${paymentType}`, item_name: paymentType === 'package' ? (PACKAGES.find(p => p.id === selectedPackage)?.name || 'Travel Package') : `Trip payment (${paymentType})`, price: (paymentIntent.amount || 0) / 100, quantity: 1 }],
+        });
         setSuccessData({ amount: calcStripeTotal(amountCents), method: 'stripe', name: customerName, bookingRef });
         setStatus('success');
       }
@@ -421,6 +433,17 @@ function PaymentPageInner({ tokenData, token }: { tokenData: TokenData; token: s
             });
             const data = await res.json();
             if (data.error) throw new Error(data.error);
+            // Charge confirmed server-side by create-affirm-charge (no error returned).
+            gaOnce(orderId, 'purchase', {
+              transaction_id: orderId,
+              value: calcAffirmTotal(amountCents) / 100,
+              currency: 'USD',
+              payment_type: paymentType,
+              payment_method: 'affirm',
+              form_type: 'payment_page',
+              trip_id: searchParams.get('trip_id') || undefined,
+              items: [{ item_id: paymentType === 'package' ? String(selectedPackage) : `payment_${paymentType}`, item_name: paymentType === 'package' ? (PACKAGES.find(p => p.id === selectedPackage)?.name || 'Travel Package') : `Trip payment (${paymentType})`, price: calcAffirmTotal(amountCents) / 100, quantity: 1 }],
+            });
             setSuccessData({ amount: amountCents, method: 'affirm', name: customerName, bookingRef: orderId });
             setStatus('success');
           } catch (err: any) {

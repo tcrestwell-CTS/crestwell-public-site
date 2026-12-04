@@ -20,6 +20,7 @@ export function trackGenerateLead({ lead_source, trip_type, destination }: Gener
     event: 'generate_lead',
     trip_type: tripType,
     lead_source,
+    form_type: lead_source,
     destination: destinationValue,
   };
 
@@ -32,6 +33,7 @@ export function trackGenerateLead({ lead_source, trip_type, destination }: Gener
       event_label: tripType,
       trip_type: tripType,
       lead_source,
+      form_type: lead_source,
       destination: destinationValue,
       value: 1,
     });

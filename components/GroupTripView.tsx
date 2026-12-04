@@ -1,6 +1,7 @@
 import type { GroupTrip } from '@/lib/group-trips';
 import { money, fmtDate, nights } from '@/lib/group-trips';
 import ReserveLink from './ReserveLink';
+import TripViewTracker from './TripViewTracker';
 import PaymentPlan from './PaymentPlan';
 import { finalPaymentDate } from '@/lib/payment-schedule';
 import { looksLikeHtml, sanitizeRichText } from '@/lib/rich-text';
@@ -36,6 +37,7 @@ export default function GroupTripView({ t }: { t: GroupTrip }) {
 
   return (
     <article style={{ background: 'var(--cream)', paddingBottom: 96 }}>
+      <TripViewTracker slug={t.slug} name={t.name} collection={t.collection} departDate={t.depart_date} price={t.from_price} currency={t.currency} />
       <style>{`.gt-acc summary::-webkit-details-marker{display:none}.gt-acc[open] summary span{transform:rotate(45deg)}@media(min-width:900px){.gt-bar{display:none!important}}.gt-rich h2{font-size:22px;color:var(--navy);margin:22px 0 10px;line-height:1.3}.gt-rich h3{font-size:18px;color:var(--navy);margin:18px 0 8px}.gt-rich p{margin:0 0 14px}.gt-rich p:last-child{margin-bottom:0}.gt-rich ul,.gt-rich ol{margin:0 0 14px;padding-left:22px}.gt-rich li{margin:4px 0}.gt-rich hr{border:0;border-top:1px solid var(--border,#e5e7eb);margin:22px 0}.gt-rich strong{color:var(--text-primary,inherit)}.gt-rich a{color:var(--navy);text-decoration:underline}`}</style>
       {/* Full-width hero: image with the title, trip facts and a short description overlaid */}
       <header style={{ position: 'relative', minHeight: 'clamp(440px, 68vh, 720px)', display: 'flex', alignItems: 'flex-end', background: navy, overflow: 'hidden' }}>
@@ -72,7 +74,7 @@ export default function GroupTripView({ t }: { t: GroupTrip }) {
           )}
 
           <div style={{ display: 'grid', gap: 10, margin: '22px 0 30px' }}>
-            <ReserveLink href={reserveHref} tripName={t.name} placement="hero" className="gt-cta" >
+            <ReserveLink href={reserveHref} tripName={t.name} tripId={t.slug} collection={t.collection} departDate={t.depart_date} price={t.from_price} currency={t.currency} placement="hero" className="gt-cta" >
               <span style={{ ...btn, background: navy, color: '#fff' }}>{reserveLabel}</span>
             </ReserveLink>
             <a href={t.details_url} style={{ ...btn, border: `1px solid ${navy}`, color: navy, fontWeight: 600 }}>View full trip details</a>
@@ -157,7 +159,7 @@ export default function GroupTripView({ t }: { t: GroupTrip }) {
 
       <div className="gt-bar" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, background: '#fff', borderTop: '1px solid rgba(13,27,42,.12)', padding: '10px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 9999 }}>
         <div>{dep && !soldOut && <><div style={{ fontSize: 12, color: 'var(--slate)' }}>Reserve from</div><div style={{ fontSize: 20, fontWeight: 700, color: navy }}>{dep}</div></>}</div>
-        <ReserveLink href={reserveHref} tripName={t.name} placement="sticky_mobile"><span style={{ display: 'block', background: navy, color: '#fff', padding: '13px 22px', borderRadius: 10, fontWeight: 700 }}>{soldOut ? 'Join waitlist' : 'Reserve My Spot'}</span></ReserveLink>
+        <ReserveLink href={reserveHref} tripName={t.name} tripId={t.slug} collection={t.collection} departDate={t.depart_date} price={t.from_price} currency={t.currency} placement="sticky_mobile"><span style={{ display: 'block', background: navy, color: '#fff', padding: '13px 22px', borderRadius: 10, fontWeight: 700 }}>{soldOut ? 'Join waitlist' : 'Reserve My Spot'}</span></ReserveLink>
       </div>
     </article>
   );
