@@ -290,7 +290,7 @@ export default function HomePage() {
           }) }} />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24 }}>
             {testimonials.map((t, i) => (
-              <div key={i} itemScope itemType="https://schema.org/Review" style={{ background: 'white', padding: '32px 36px', borderTop: '3px solid var(--gold)' }}>
+              <div key={i} style={{ background: 'white', padding: '32px 36px', borderTop: '3px solid var(--gold)' }}>
                 {/* Stars + source */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
                   <div style={{ display: 'flex', gap: 2 }}>
@@ -302,11 +302,11 @@ export default function HomePage() {
                     {(t as any).source} · {(t as any).date}
                   </span>
                 </div>
-                <p className="font-display" itemProp="reviewBody" style={{ fontSize: '1.05rem', fontWeight: 300, fontStyle: 'italic', color: 'var(--navy)', lineHeight: 1.7, marginBottom: 20 }}>{t.quote}</p>
+                <p className="font-display" style={{ fontSize: '1.05rem', fontWeight: 300, fontStyle: 'italic', color: 'var(--navy)', lineHeight: 1.7, marginBottom: 20 }}>{t.quote}</p>
                 <div style={{ borderTop: '1px solid #eee', paddingTop: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div>
-                    <div itemProp="author" itemScope itemType="https://schema.org/Person" style={{ fontWeight: 500, fontSize: '0.85rem', color: 'var(--navy)' }}>
-                      <span itemProp="name">{t.name}</span>
+                    <div style={{ fontWeight: 500, fontSize: '0.85rem', color: 'var(--navy)' }}>
+                      <span>{t.name}</span>
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--slate)', marginTop: 2 }}>
                       {CITY_SLUGS[t.location]
