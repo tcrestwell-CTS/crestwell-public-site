@@ -11,6 +11,5 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     sitemap: 'https://crestwellgetaways.com/sitemap.xml',
-    host: 'https://crestwellgetaways.com',
   };
 }
