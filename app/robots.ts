@@ -6,7 +6,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/payment/'],
+        // Private, token-based pages: payment links, proposals and qualification links.
+        disallow: ['/api/', '/payment', '/pay', '/proposal', '/rental-payment', '/qualify/'],
       },
     ],
     sitemap: 'https://crestwellgetaways.com/sitemap.xml',
