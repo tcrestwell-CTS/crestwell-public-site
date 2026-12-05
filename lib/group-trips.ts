@@ -31,11 +31,21 @@ export type GroupTrip = GroupTripSummary & {
   itinerary?: { day?: number | string; title?: string; description?: string }[];
 };
 
+// The CRM stores some uploaded photos as app-relative paths (e.g. /__l5e/assets-v1/...). Those only resolve on
+// app.crestwelltravels.com, so on this site they 404. Point them at the app origin.
+const APP_ORIGIN = 'https://app.crestwelltravels.com';
+function absolutize<T>(v: T): T {
+  if (typeof v === 'string') return (v.startsWith('/__l5e/') ? APP_ORIGIN + v : v) as T;
+  if (Array.isArray(v)) return v.map(absolutize) as T;
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, absolutize(x)])) as T;
+  return v;
+}
+
 export async function getGroupTrips(): Promise<GroupTripSummary[]> {
   try {
     const r = await fetch(API, { next: { revalidate: 300 } });
     if (!r.ok) return [];
-    return (await r.json()).trips ?? [];
+    return absolutize((await r.json()).trips ?? []);
   } catch { return []; }
 }
 
@@ -50,7 +60,7 @@ export async function getGroupTrip(slug: string): Promise<GroupTrip | null> {
   try {
     const r = await fetch(`${API}?slug=${encodeURIComponent(slug)}`, { next: { revalidate: 300 } });
     if (!r.ok) return null;
-    return (await r.json()).trip ?? null;
+    return absolutize((await r.json()).trip ?? null);
   } catch { return null; }
 }
 
