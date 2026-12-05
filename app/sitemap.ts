@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { createClient } from '@supabase/supabase-js';
+import { getGroupTrips } from '@/lib/group-trips';
 
 const SITE_URL = 'https://crestwellgetaways.com';
 
@@ -24,7 +25,17 @@ const STATIC_PAGES = [
   { path: '/request-quote',priority: 0.8,  changeFreq: 'monthly' },
   { path: '/budget',        priority: 0.8,  changeFreq: 'monthly' },
   { path: '/signature-experiences', priority: 0.7, changeFreq: 'monthly' },
-  { path: '/payment',      priority: 0.6,  changeFreq: 'monthly' },
+  { path: '/cruise-finder',  priority: 0.8,  changeFreq: 'monthly' },
+  { path: '/veterans',       priority: 0.7,  changeFreq: 'monthly' },
+  { path: '/journey-of-honor', priority: 0.7, changeFreq: 'monthly' },
+  { path: '/domestic-travel', priority: 0.7, changeFreq: 'monthly' },
+  { path: '/solo-travel',    priority: 0.7,  changeFreq: 'monthly' },
+  { path: '/car-rental',     priority: 0.6,  changeFreq: 'monthly' },
+  { path: '/financing',      priority: 0.6,  changeFreq: 'monthly' },
+  { path: '/excursions',     priority: 0.7,  changeFreq: 'weekly'  },
+  { path: '/excursions/getyourguide', priority: 0.5, changeFreq: 'monthly' },
+  { path: '/excursions/viator',       priority: 0.5, changeFreq: 'monthly' },
+  { path: '/excursions/civitatis',    priority: 0.5, changeFreq: 'monthly' },
   { path: '/terms',        priority: 0.3,  changeFreq: 'yearly'  },
   { path: '/privacy',      priority: 0.3,  changeFreq: 'yearly'  },
 ];
@@ -104,6 +115,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('Sitemap: failed to fetch trips', err);
   }
 
+  // Bookable group trips from the CRM feed (one page per trip)
+  let groupTripEntries: MetadataRoute.Sitemap = [];
+  try {
+    const groupTrips = await getGroupTrips();
+    groupTripEntries = groupTrips.map((t) => ({
+      url: `${SITE_URL}/upcoming-trips/${t.slug}`,
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+    }));
+  } catch (err) {
+    console.error('Sitemap: failed to fetch group trips', err);
+  }
+
   // City landing pages — travel-agent-[city]
   const cityEntries: MetadataRoute.Sitemap = [
     'atlanta', 'nashville', 'birmingham', 'chattanooga',
@@ -129,5 +153,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.85,
   }];
 
-  return [...staticEntries, ...blogEntries, ...tripEntries, ...cityEntries, ...packageEntry, ...railEntry];
+  return [...staticEntries, ...blogEntries, ...tripEntries, ...groupTripEntries, ...cityEntries, ...packageEntry, ...railEntry];
 }
