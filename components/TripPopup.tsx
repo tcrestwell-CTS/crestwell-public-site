@@ -5,13 +5,16 @@ import { useEffect, useRef, useState } from 'react';
 const TRIP_URL = 'https://app.crestwelltravels.com/group/a0740186471284758657708e';
 const SHOW_DELAY_MS = 4000;
 
+const POPUP_PARAMS = {
+  trip: 'obama-presidential-center-2027', // existing parameter, preserved
+  trip_id: 'obama-presidential', trip_name: 'Obama Presidential Library 2027', trip_collection: 'Bucket List Adventures',
+  departure_date: '2027-05-20', placement: 'trip_popup',
+};
 function track(event: string) {
   if (typeof window === 'undefined') return;
   window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({ event, trip: 'obama-presidential-center-2027' });
-  if (typeof window.gtag === 'function') {
-    window.gtag('event', event, { trip: 'obama-presidential-center-2027' });
-  }
+  window.dataLayer.push({ event, ...POPUP_PARAMS });
+  if (typeof window.gtag === 'function') window.gtag('event', event, POPUP_PARAMS);
 }
 
 export default function TripPopup() {

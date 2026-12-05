@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { GroupTripSummary } from '@/lib/group-trips';
+import { ga } from '@/lib/ga';
 
 const date = (d: string | null) => (d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null);
 const nights = (a: string | null, b: string | null) => (a && b ? Math.round((+new Date(b + 'T12:00:00') - +new Date(a + 'T12:00:00')) / 86400000) : null);
@@ -27,7 +28,7 @@ export default function UpcomingTripsStrip() {
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: 24 }}>
           {trips.map((t) => (
-            <Link key={t.slug} href={`/upcoming-trips/${t.slug}`} className="card-hover" style={{ background: 'white', textDecoration: 'none', color: 'inherit', display: 'flex', flexDirection: 'column', boxShadow: '0 4px 30px rgba(13,27,42,0.06)' }}>
+            <Link key={t.slug} href={`/upcoming-trips/${t.slug}`} onClick={() => ga('select_item', { item_list_name: 'Homepage Upcoming Group Trips', placement: 'homepage_strip', trip_id: t.slug, trip_name: t.name, trip_collection: t.collection || undefined, departure_date: t.depart_date || undefined, items: [{ item_id: t.slug, item_name: t.name, item_category: 'group_trip', item_category2: t.collection || undefined }] })} className="card-hover" style={{ background: 'white', textDecoration: 'none', color: 'inherit', display: 'flex', flexDirection: 'column', boxShadow: '0 4px 30px rgba(13,27,42,0.06)' }}>
               {t.cover_image_url && <img src={t.cover_image_url} alt={t.name} loading="lazy" style={{ width: '100%', aspectRatio: '16/10', objectFit: 'cover' }} />}
               <div style={{ padding: '22px 24px 26px', display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
                 {t.collection && <span style={{ fontSize: '0.65rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--gold)' }}>{t.collection}</span>}

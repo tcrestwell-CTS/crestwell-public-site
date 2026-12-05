@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
+import ConsentManager from '@/components/ConsentManager';
 import './globals.css';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -113,6 +114,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
+        {/* Consent Mode defaults + saved choices. Must run before GTM and gtag.js. Mirrors the CTS CRM regional strategy. */}
+        <script dangerouslySetInnerHTML={{ __html: `
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          window['ga-disable-G-PSD3RNQKRH'] = true; // lifted by ConsentManager once analytics is permitted
+          // Outside consent regions: analytics + ad measurement storage allowed unless the visitor opts out.
+          // Ad personalization / user data stay denied everywhere until the visitor turns Advertising on.
+          gtag('consent','default',{analytics_storage:'granted',ad_storage:'granted',ad_user_data:'denied',ad_personalization:'denied'});
+          gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',wait_for_update:500,
+            region:'AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE,IS,LI,NO,GB,CH,RE,GP,MQ,GF,YT,MF,AX,CA'.split(',')});
+          (function(){
+            var signals={analytics:['analytics_storage'],advertising:['ad_storage','ad_user_data','ad_personalization']};
+            for (var purpose in signals){
+              var choice=null;
+              try{var s=JSON.parse(localStorage.getItem('cookie_consent_'+purpose)||'null');
+                if(s&&(s.choice==='denied'||(s.choice==='granted'&&Date.now()-s.at<365*86400000)))choice=s.choice;}catch(e){}
+              if(navigator.globalPrivacyControl===true)choice='denied';
+              if(!choice)continue;
+              var u={};signals[purpose].forEach(function(k){u[k]=choice;});gtag('consent','update',u);
+            }
+          })();
+        ` }} />
         {/* Google Tag Manager */}
         <script dangerouslySetInnerHTML={{ __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-P3HVW4HR');` }} />
         {/* End Google Tag Manager */}
@@ -153,7 +176,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            var cfg = { page_path: window.location.pathname, linker: { domains: ['crestwellgetaways.com', 'app.crestwelltravels.com'], accept_incoming: true } };
+            var cfg = { page_path: window.location.pathname, linker: { domains: ['crestwellgetaways.com', 'www.crestwellgetaways.com', 'app.crestwelltravels.com'], accept_incoming: true }, allow_google_signals: false };
             try {
               var q = new URLSearchParams(window.location.search);
               // Internal testing switch: visit any page with ?cts_internal=1 once per browser (?cts_internal=0 turns it off).
@@ -170,29 +193,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 gtag('set', 'page_location', safe);
               }
             } catch (e) {}
-            gtag('config', 'G-PSD3RNQKRH', cfg);
+            // The one GA4 config call is made by ConsentManager once analytics is permitted (no second tag, no second config).
+            window.__ctsGaCfg = cfg;
+            window.dispatchEvent(new Event('cts-ga-cfg'));
           `}
         </Script>
-        <Script id="utm-capture" strategy="afterInteractive">{`
-          (function() {
-            try {
-              const p = new URLSearchParams(window.location.search);
-              // Internal link tags (popups, on-site promo links) must not overwrite the real acquisition source.
-              var internalSrc = ['site_popup','black_friday_page','crestwellgetaways'];
-              var isInternal = internalSrc.indexOf(p.get('utm_source') || '') !== -1;
-              ['gclid','utm_source','utm_medium','utm_campaign','utm_term','utm_content']
-                .forEach(function(k) { const v = p.get(k); if (v && !(isInternal && k !== 'gclid')) localStorage.setItem(k, v); });
-              // First touch: landing page + external referrer, saved once
-              if (!localStorage.getItem('cts_landing_page')) {
-                localStorage.setItem('cts_landing_page', window.location.pathname);
-                var r = document.referrer;
-                if (r && r.indexOf(window.location.hostname) === -1) {
-                  try { localStorage.setItem('cts_referrer', new URL(r).hostname.replace(/^www\\./,'')); } catch(e) {}
-                }
-              }
-            } catch(e) {}
-          })();
-        `}</Script>
 
       {/* TrustBox script */}
       {/* eslint-disable-next-line @next/next/no-sync-scripts */}
@@ -204,6 +209,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <noscript dangerouslySetInnerHTML={{ __html: `<iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P3HVW4HR" height="0" width="0" style="display:none;visibility:hidden"></iframe>` }} />
         {/* End Google Tag Manager (noscript) */}
         <AnalyticsEvents />
+        <ConsentManager />
         <NavbarFooterWrapper>
           {children}
         </NavbarFooterWrapper>
