@@ -1,0 +1,132 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
+
+// Auto-publishes one travel/destination article to the website blog.
+// Triggered by Vercel Cron (see vercel.json). Protected by CRON_SECRET.
+export const maxDuration = 300;
+export const dynamic = 'force-dynamic';
+
+const MODEL = process.env.BLOG_MODEL || 'claude-sonnet-5-5';
+
+const THEMES = [
+  'Caribbean and Bahamas cruise destinations and port days',
+  'Alaska, Canada/New England and Europe cruise planning',
+  'First-time cruiser tips and what to pack',
+  'Cruise ports of call: what to do on a budget or with limited time',
+  'Cruises from southeastern ports (Miami, Port Canaveral, Tampa, Charleston, Galveston)',
+  'All-inclusive resorts and beach destinations',
+  'Luxury, river and small-ship cruising',
+  'Family, multigenerational and group travel planning',
+  'Solo travel and travel for couples',
+  'Veterans and military family travel',
+  'Rail vacations and scenic train journeys',
+  'Europe and bucket-list destinations',
+  'Travel insurance, booking timing, deposits and how to choose a travel advisor',
+  'Seasonal travel: best time to visit popular destinations',
+];
+
+const slugify = (s: string) =>
+  s.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+
+async function claude(system: string, user: string): Promise<string> {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'x-api-key': process.env.ANTHROPIC_API_KEY!,
+      'anthropic-version': '2023-06-01',
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ model: MODEL, max_tokens: 6000, system, messages: [{ role: 'user', content: user }] }),
+  });
+  if (!res.ok) throw new Error(`Anthropic ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  const j = await res.json();
+  return (j.content || []).map((c: { text?: string }) => c.text || '').join('');
+}
+
+function extractJson(text: string) {
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start < 0 || end < 0) throw new Error('No JSON in model output');
+  return JSON.parse(text.slice(start, end + 1));
+}
+
+// Strip anything that could execute in the browser; the article renders via dangerouslySetInnerHTML.
+function sanitizeHtml(html: string) {
+  return html
+    .replace(/<\s*(script|style|iframe|object|embed|form)[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+    .replace(/<\s*(script|style|iframe|object|embed|form)[^>]*>/gi, '')
+    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, '')
+    .replace(/javascript:/gi, '');
+}
+
+export async function GET(req: NextRequest) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (!process.env.ANTHROPIC_API_KEY) return NextResponse.json({ error: 'ANTHROPIC_API_KEY missing' }, { status: 500 });
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return NextResponse.json({ error: 'Supabase service key missing' }, { status: 500 });
+  const sb = createClient(url, key);
+
+  // ?dry=1 generates but does not save, for testing.
+  const dry = req.nextUrl.searchParams.get('dry') === '1';
+
+  try {
+    const { data: recent } = await sb
+      .from('blog_posts').select('title, slug').order('published_at', { ascending: false }).limit(80);
+    const existingTitles = (recent || []).map((p: { title: string }) => p.title);
+    const existingSlugs = new Set((recent || []).map((p: { slug: string }) => p.slug));
+    const theme = THEMES[Math.floor(Date.now() / 86400000) % THEMES.length];
+    const month = new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' });
+
+    const system = `You write blog articles for Crestwell Travel Services (crestwellgetaways.com), a boutique travel agency in Chattanooga, TN serving travelers across the Southeast. Tone: warm, knowledgeable, practical, first-person plural ("we"). Audience: everyday travelers planning cruises, resorts, group and bucket-list trips.
+Rules:
+- Genuinely useful, original, 900-1300 words. Concrete tips, structure, and real insight.
+- Never invent prices, specific sailing dates, promotions, statistics, awards, or quotes. Avoid claims that change often (current fares, itineraries, ship names tied to specific years, visa/entry rules) or phrase them generally and tell readers to confirm with an advisor.
+- No medical, legal, or guaranteed-savings claims.
+- End with a short, natural call to action to contact Crestwell for a free quote at /request-quote.
+- HTML only in content_html: <h2>, <h3>, <p>, <ul>, <ol>, <li>, <strong>, <a href="/request-quote">. No <h1>, no scripts, no images.
+Return ONLY a JSON object with keys: title (under 70 chars), meta_description (140-155 chars), tags (comma-separated string, 4-6 tags), content_html (string), faq (array of 3 {question, answer} objects).`;
+
+    const user = `Today is ${month}. Theme for this article: ${theme}.
+Pick a specific, search-worthy topic within that theme. It must NOT duplicate or closely overlap any of these existing titles:
+${existingTitles.join('\n') || '(none yet)'}`;
+
+    const out = extractJson(await claude(system, user));
+    if (!out.title || !out.content_html || !out.meta_description) throw new Error('Incomplete article from model');
+
+    const content_html = sanitizeHtml(String(out.content_html));
+    const words = content_html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+    if (words < 600) throw new Error(`Article too short (${words} words), not published`);
+
+    let slug = slugify(out.title);
+    if (existingSlugs.has(slug)) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
+    const now = new Date().toISOString();
+
+    const row = {
+      slug,
+      title: String(out.title).slice(0, 120),
+      meta_description: String(out.meta_description).slice(0, 170),
+      meta_keywords: String(out.tags || ''),
+      tags: String(out.tags || ''),
+      content_html,
+      faq_schema: Array.isArray(out.faq) ? out.faq.slice(0, 5) : [],
+      reading_time: Math.max(1, Math.round(words / 220)),
+      hero_image_url: null,
+      hero_image_alt: null,
+      infographic_url: null,
+      published_at: now,
+      updated_at: now,
+    };
+
+    if (dry) return NextResponse.json({ dry: true, words, ...row });
+    const { data, error } = await sb.from('blog_posts').insert(row).select('id, slug').single();
+    if (error) throw new Error(`Insert failed: ${error.message}`);
+    return NextResponse.json({ ok: true, ...data, url: `https://crestwellgetaways.com/blog/${data.slug}` });
+  } catch (e) {
+    console.error('blog cron failed', e);
+    return NextResponse.json({ error: e instanceof Error ? e.message : 'failed' }, { status: 500 });
+  }
+}
