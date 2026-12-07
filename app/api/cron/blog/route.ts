@@ -59,6 +59,44 @@ function sanitizeHtml(html: string) {
     .replace(/javascript:/gi, '');
 }
 
+
+type Photo = { url: string; alt: string; credit: string; creditUrl: string };
+
+// Finds a landscape photo on Unsplash, confirms the image URL loads, and pings the
+// download endpoint as required by Unsplash API guidelines. Returns null on any failure
+// (the article still publishes without a hero image).
+async function findPhoto(query: string): Promise<Photo | null> {
+  const ak = process.env.UNSPLASH_ACCESS_KEY;
+  if (!ak || !query) return null;
+  try {
+    const r = await fetch(
+      `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&orientation=landscape&content_filter=high&per_page=8`,
+      { headers: { Authorization: `Client-ID ${ak}`, 'Accept-Version': 'v1' } }
+    );
+    if (!r.ok) return null;
+    const results = (await r.json()).results || [];
+    for (const p of results) {
+      const url: string | undefined = p?.urls?.raw ? `${p.urls.raw}&w=1600&h=900&fit=crop&q=80&auto=format` : p?.urls?.regular;
+      if (!url || p.width < 1600) continue;
+      const head = await fetch(url, { method: 'GET', headers: { Range: 'bytes=0-1023' } });
+      if (!head.ok || !(head.headers.get('content-type') || '').startsWith('image/')) continue;
+      if (p.links?.download_location) {
+        fetch(`${p.links.download_location}`, { headers: { Authorization: `Client-ID ${ak}` } }).catch(() => {});
+      }
+      const utm = '?utm_source=crestwell_getaways&utm_medium=referral';
+      return {
+        url,
+        alt: String(p.alt_description || p.description || query).slice(0, 200),
+        credit: String(p.user?.name || 'Unsplash'),
+        creditUrl: `${p.user?.links?.html || 'https://unsplash.com'}${utm}`,
+      };
+    }
+  } catch (e) {
+    console.error('unsplash failed', e);
+  }
+  return null;
+}
+
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
@@ -88,7 +126,7 @@ Rules:
 - No medical, legal, or guaranteed-savings claims.
 - End with a short, natural call to action to contact Crestwell for a free quote at /request-quote.
 - HTML only in content_html: <h2>, <h3>, <p>, <ul>, <ol>, <li>, <strong>, <a href="/request-quote">. No <h1>, no scripts, no images.
-Return ONLY a JSON object with keys: title (under 70 chars), meta_description (140-155 chars), tags (comma-separated string, 4-6 tags), content_html (string), faq (array of 3 {question, answer} objects).`;
+Return ONLY a JSON object with keys: image_query (2-4 words for a stock photo search that matches the destination or subject, e.g. "Santorini sunset" or "cruise ship ocean"), title (under 70 chars), meta_description (140-155 chars), tags (comma-separated string, 4-6 tags), content_html (string), faq (array of 3 {question, answer} objects).`;
 
     const user = `Today is ${month}. Theme for this article: ${theme}.
 Pick a specific, search-worthy topic within that theme. It must NOT duplicate or closely overlap any of these existing titles:
@@ -97,9 +135,15 @@ ${existingTitles.join('\n') || '(none yet)'}`;
     const out = extractJson(await claude(system, user));
     if (!out.title || !out.content_html || !out.meta_description) throw new Error('Incomplete article from model');
 
-    const content_html = sanitizeHtml(String(out.content_html));
+    const photo = await findPhoto(String(out.image_query || out.title));
+    let content_html = sanitizeHtml(String(out.content_html));
     const words = content_html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
     if (words < 600) throw new Error(`Article too short (${words} words), not published`);
+
+    if (photo) {
+      const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+      content_html += `<p><small>Photo by <a href="${esc(photo.creditUrl)}" target="_blank" rel="noopener noreferrer">${esc(photo.credit)}</a> on <a href="https://unsplash.com/?utm_source=crestwell_getaways&amp;utm_medium=referral" target="_blank" rel="noopener noreferrer">Unsplash</a></small></p>`;
+    }
 
     let slug = slugify(out.title);
     if (existingSlugs.has(slug)) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
@@ -114,14 +158,14 @@ ${existingTitles.join('\n') || '(none yet)'}`;
       content_html,
       faq_schema: Array.isArray(out.faq) ? out.faq.slice(0, 5) : [],
       reading_time: Math.max(1, Math.round(words / 220)),
-      hero_image_url: null,
-      hero_image_alt: null,
+      hero_image_url: photo?.url ?? null,
+      hero_image_alt: photo?.alt ?? null,
       infographic_url: null,
       published_at: now,
       updated_at: now,
     };
 
-    if (dry) return NextResponse.json({ dry: true, words, ...row });
+    if (dry) return NextResponse.json({ dry: true, words, hero: photo, ...row });
     const { data, error } = await sb.from('blog_posts').insert(row).select('id, slug').single();
     if (error) throw new Error(`Insert failed: ${error.message}`);
     return NextResponse.json({ ok: true, ...data, url: `https://crestwellgetaways.com/blog/${data.slug}` });
