@@ -38,7 +38,7 @@ async function claude(system: string, user: string): Promise<string> {
       'anthropic-version': '2023-06-01',
       'content-type': 'application/json',
     },
-    body: JSON.stringify({ model: MODEL, max_tokens: 6000, system, messages: [{ role: 'user', content: user }] }),
+    body: JSON.stringify({ model: MODEL, max_tokens: 9000, system, messages: [{ role: 'user', content: user }] }),
   });
   if (!res.ok) throw new Error(`Anthropic ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const j = await res.json();
@@ -173,14 +173,15 @@ export async function GET(req: NextRequest) {
 
     const system = `You write blog articles for Crestwell Travel Services (crestwellgetaways.com), a boutique travel agency in Chattanooga, TN serving travelers across the Southeast. Tone: warm, knowledgeable, practical, first-person plural ("we"). Audience: everyday travelers planning cruises, resorts, group and bucket-list trips.
 Rules:
-- Genuinely useful, original, 900-1300 words. Concrete tips, structure, and real insight.
+- Genuinely useful, original, 1400-1800 words. Concrete tips, structure, and real insight. Open with a short hook paragraph (2 short paragraphs max), then 4-6 sections, each an <h2> followed by paragraphs and, where it helps, an <h3> sub-section or list.
 - Never invent prices, specific sailing dates, promotions, statistics, awards, or quotes. Avoid claims that change often (current fares, itineraries, ship names tied to specific years, visa/entry rules) or phrase them generally and tell readers to confirm with an advisor.
 - No medical, legal, or guaranteed-savings claims.
 - Write evergreen content. Never refer to today's date, the current month, season or year, or phrases like "right now", "this time of year" or "since you're reading this in", unless the theme is explicitly seasonal.
 - Only mention other Crestwell articles or pages by name if given in the prompt; otherwise do not claim a separate article exists.
 - End with a short, natural call to action to contact Crestwell for a free quote at /request-quote.
-- HTML only in content_html: <h2>, <h3>, <p>, <ul>, <ol>, <li>, <strong>, <a href="/request-quote">. No <h1>, no scripts, no images.
-Return ONLY a JSON object with keys: primary_keyword (the main search phrase this article targets), image_query (2-4 words for a stock photo search describing a real scene that matches the destination or subject, such as "Santorini sunset", "cruise ship ocean" or "tropical beach resort"; never an object or concept like "suitcase", "camera" or "checklist"), title (under 70 chars), meta_description (140-155 chars), tags (comma-separated string, 4-6 tags), content_html (string), faq (array of 3 {question, answer} objects).`;
+- Include 5 or more natural internal links inside the body using ONLY these real pages: /request-quote, /destinations, /cruises, /cruise-lines, /excursions, /group-travel, /all-inclusive, /luxury-cruises, /plan, /faq, /contact, /about. Link relevant phrases (for example "our group travel services" -> /group-travel). Never invent other URLs.
+- HTML only in content_html: <h2>, <h3>, <p>, <ul>, <ol>, <li>, <strong>, <em>, <a href="/...">. No <h1>, no scripts, no images, and do not write a Key Takeaways box, table of contents or FAQ section inside content_html (they are added separately).
+Return ONLY a JSON object with keys: primary_keyword (the main search phrase this article targets), image_query (2-4 words for a stock photo search describing a real scene that matches the destination or subject, such as "Santorini sunset", "cruise ship ocean" or "tropical beach resort"; never an object or concept like "suitcase", "camera" or "checklist"), image_alt (a plain-English description of what the photo should show, under 110 chars, mentioning the destination or subject), title (under 70 chars), meta_description (140-155 chars), tags (comma-separated string, 4-6 tags), key_takeaways (array of 3-5 short sentences summarizing the article's main points), content_html (string), faq (array of 5-6 {question, answer} objects with concise, factual answers).`;
 
     const gsc = await getKeywordIdeas();
     const auto = await getAutocompleteIdeas(themeIndex);
@@ -205,7 +206,26 @@ ${existingTitles.join('\n') || '(none yet)'}${keywordBlock}`;
     const photo = await findPhoto(String(out.image_query || out.title));
     let content_html = sanitizeHtml(String(out.content_html));
     const words = content_html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
-    if (words < 600) throw new Error(`Article too short (${words} words), not published`);
+    if (words < 1000) throw new Error(`Article too short (${words} words), not published`);
+
+    // Add ids to every <h2> so the table of contents can link to them.
+    const toc: { id: string; text: string }[] = [];
+    const used = new Set<string>();
+    content_html = content_html.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (_m, _attrs, inner) => {
+      const text = String(inner).replace(/<[^>]+>/g, '').trim();
+      let id = slugify(text).slice(0, 60) || `section-${toc.length + 1}`;
+      while (used.has(id)) id = `${id}-${toc.length + 1}`;
+      used.add(id);
+      toc.push({ id, text });
+      return `<h2 id="${id}">${inner}</h2>`;
+    });
+    const escH = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const takeaways = (Array.isArray(out.key_takeaways) ? out.key_takeaways : []).map((t: unknown) => String(t).trim()).filter(Boolean).slice(0, 5);
+    const firstH2 = content_html.search(/<h2[\s>]/i);
+    const extras =
+      (takeaways.length >= 3 ? `<div class="key-takeaways"><h2 id="key-takeaways">Key Takeaways</h2><ul>${takeaways.map((t: string) => `<li>${escH(t)}</li>`).join('')}</ul></div>` : '') +
+      (toc.length >= 3 ? `<div class="table-of-contents" role="navigation" aria-label="Table of Contents"><h2 id="table-of-contents">Table of Contents</h2><ul>${toc.map((t) => `<li><a href="#${t.id}">${escH(t.text)}</a></li>`).join('')}</ul></div>` : '');
+    if (extras) content_html = firstH2 > 0 ? content_html.slice(0, firstH2) + extras + content_html.slice(firstH2) : extras + content_html;
 
     if (photo) {
       const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -220,13 +240,13 @@ ${existingTitles.join('\n') || '(none yet)'}${keywordBlock}`;
       slug,
       title: String(out.title).slice(0, 120),
       meta_description: String(out.meta_description).slice(0, 170),
-      meta_keywords: [out.primary_keyword, out.tags].filter(Boolean).join(', ').slice(0, 300),
+      meta_keywords: Array.from(new Set([out.primary_keyword, ...String(out.tags || '').split(',')].map((k) => String(k || '').trim()).filter(Boolean))).join(', ').slice(0, 300),
       tags: String(out.tags || ''),
       content_html,
-      faq_schema: Array.isArray(out.faq) ? out.faq.slice(0, 5) : [],
+      faq_schema: Array.isArray(out.faq) ? out.faq.slice(0, 6) : [],
       reading_time: Math.max(1, Math.round(words / 220)),
       hero_image_url: photo?.url ?? null,
-      hero_image_alt: photo?.alt ?? null,
+      hero_image_alt: photo ? String(out.image_alt || photo.alt || out.title).slice(0, 125) : null,
       infographic_url: null,
       published_at: now,
     };
