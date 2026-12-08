@@ -97,6 +97,42 @@ async function findPhoto(query: string): Promise<Photo | null> {
   return null;
 }
 
+// Posts the article link to the Crestwell Facebook Page. Never throws: a Facebook failure
+// must not affect the already-published article. Needs FACEBOOK_PAGE_ID + FACEBOOK_PAGE_TOKEN.
+async function postToFacebook(title: string, description: string, articleUrl: string) {
+  const pageId = process.env.FACEBOOK_PAGE_ID;
+  const token = process.env.FACEBOOK_PAGE_TOKEN;
+  if (!pageId || !token) return { skipped: 'FACEBOOK_PAGE_ID / FACEBOOK_PAGE_TOKEN not set' };
+  try {
+    let caption = description;
+    try {
+      const c = await claude(
+        'You write short, friendly Facebook captions for Crestwell Travel Services, a boutique travel agency. 1-2 sentences, under 220 characters, warm and inviting, at most one emoji, no hashtags, no prices or promises, no links. Return only the caption text.',
+        `Article title: ${title}\nSummary: ${description}`
+      );
+      const cleaned = c.trim().replace(/^["']|["']$/g, '');
+      if (cleaned.length > 20 && cleaned.length < 400) caption = cleaned;
+    } catch (e) {
+      console.error('facebook caption fallback', e);
+    }
+    const version = process.env.FACEBOOK_GRAPH_VERSION || 'v27.0';
+    const res = await fetch(`https://graph.facebook.com/${version}/${pageId}/feed`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: caption, link: articleUrl, access_token: token }),
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      console.error('facebook post failed', res.status, j?.error?.message);
+      return { error: `Facebook ${res.status}: ${j?.error?.message || 'failed'}` };
+    }
+    return { ok: true, post_id: j.id as string };
+  } catch (e) {
+    console.error('facebook post error', e);
+    return { error: e instanceof Error ? e.message : 'failed' };
+  }
+}
+
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
@@ -113,6 +149,15 @@ export async function GET(req: NextRequest) {
 
   // ?dry=1 generates but does not save, for testing.
   const dry = req.nextUrl.searchParams.get('dry') === '1';
+
+  // ?fbonly=1 re-posts the most recent existing article to Facebook (test) without publishing a new one.
+  if (req.nextUrl.searchParams.get('fbonly') === '1') {
+    const { data: latest, error: latestErr } = await sb
+      .from('blog_posts').select('title, slug, meta_description').order('published_at', { ascending: false }).limit(1).single();
+    if (latestErr || !latest) return NextResponse.json({ error: 'No article found' }, { status: 500 });
+    const fb = await postToFacebook(latest.title, latest.meta_description || latest.title, `https://crestwellgetaways.com/blog/${latest.slug}`);
+    return NextResponse.json({ fbonly: true, article: latest.slug, facebook: fb });
+  }
 
   try {
     const { data: recent, error: recentErr } = await sb
@@ -187,7 +232,11 @@ ${existingTitles.join('\n') || '(none yet)'}`;
     });
     const hook = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(`Publish webhook ${res.status}: ${hook.error || 'failed'}`);
-    return NextResponse.json({ ok: true, id: hook.id, url: hook.url });
+    const articleUrl: string = hook.url || `https://crestwellgetaways.com/blog/${row.slug}`;
+    const facebook = req.nextUrl.searchParams.get('fb') === '0'
+      ? { skipped: 'fb=0' }
+      : await postToFacebook(row.title, row.meta_description, articleUrl);
+    return NextResponse.json({ ok: true, id: hook.id, url: articleUrl, facebook });
   } catch (e) {
     console.error('blog cron failed', e);
     return NextResponse.json({ error: e instanceof Error ? e.message : 'failed' }, { status: 500 });
