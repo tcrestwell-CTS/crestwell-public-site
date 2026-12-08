@@ -2,8 +2,10 @@ import crypto from 'crypto';
 
 // Pulls real Google Search Console queries (read-only) to steer blog topics toward searches
 // where the site already shows up but ranks below the top results.
-// Needs GSC_SERVICE_ACCOUNT_JSON (full service-account key JSON) and GSC_SITE_URL
-// (e.g. "sc-domain:crestwellgetaways.com" or "https://crestwellgetaways.com/").
+// Needs GSC_SITE_URL (e.g. "sc-domain:crestwellgetaways.com" or "https://crestwellgetaways.com/") plus ONE of:
+//  - GSC_OAUTH_CLIENT_ID + GSC_OAUTH_CLIENT_SECRET + GSC_OAUTH_REFRESH_TOKEN (sign in as a Google user with
+//    Search Console access; works even while Google blocks adding new service accounts), or
+//  - GSC_SERVICE_ACCOUNT_JSON (service-account key JSON, added as a user in Search Console).
 // Returns null if not configured or on any failure, so the blog falls back to its default topics.
 
 export type KeywordIdea = { query: string; impressions: number; position: number };
@@ -35,15 +37,38 @@ async function accessToken(clientEmail: string, privateKey: string): Promise<str
   return j.access_token;
 }
 
+async function oauthAccessToken(clientId: string, clientSecret: string, refreshToken: string): Promise<string> {
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'refresh_token',
+      client_id: clientId,
+      client_secret: clientSecret,
+      refresh_token: refreshToken,
+    }),
+  });
+  const j = await res.json();
+  if (!res.ok || !j.access_token) throw new Error(`Google OAuth ${res.status}: ${j.error_description || j.error || 'failed'}`);
+  return j.access_token;
+}
+
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 
 export async function getKeywordIdeas(): Promise<{ ideas: KeywordIdea[] | null; note: string }> {
   const raw = process.env.GSC_SERVICE_ACCOUNT_JSON;
   const site = process.env.GSC_SITE_URL;
-  if (!raw || !site) return { ideas: null, note: 'GSC not configured' };
+  const { GSC_OAUTH_CLIENT_ID: cid, GSC_OAUTH_CLIENT_SECRET: csec, GSC_OAUTH_REFRESH_TOKEN: rtok } = process.env;
+  const useOauth = !!(cid && csec && rtok);
+  if (!site || (!useOauth && !raw)) return { ideas: null, note: 'GSC not configured' };
   try {
-    const creds = JSON.parse(raw);
-    const token = await accessToken(creds.client_email, String(creds.private_key).replace(/\\n/g, '\n'));
+    let token: string;
+    if (useOauth) {
+      token = await oauthAccessToken(cid!, csec!, rtok!);
+    } else {
+      const creds = JSON.parse(raw!);
+      token = await accessToken(creds.client_email, String(creds.private_key).replace(/\\n/g, '\n'));
+    }
     const end = new Date(Date.now() - 3 * 86400000); // GSC data lags ~2-3 days
     const start = new Date(end.getTime() - 90 * 86400000);
     const res = await fetch(
