@@ -104,16 +104,20 @@ export async function GET(req: NextRequest) {
   }
   if (!process.env.ANTHROPIC_API_KEY) return NextResponse.json({ error: 'ANTHROPIC_API_KEY missing' }, { status: 500 });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return NextResponse.json({ error: 'Supabase service key missing' }, { status: 500 });
-  const sb = createClient(url, key);
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const hookToken = process.env.BLOG_WEBHOOK_TOKEN;
+  if (!url || !anon) return NextResponse.json({ error: 'Supabase public env missing' }, { status: 500 });
+  if (!hookToken) return NextResponse.json({ error: 'BLOG_WEBHOOK_TOKEN missing' }, { status: 500 });
+  // Read-only client (blog_posts is publicly readable). Writes go through the receive-article webhook.
+  const sb = createClient(url, anon);
 
   // ?dry=1 generates but does not save, for testing.
   const dry = req.nextUrl.searchParams.get('dry') === '1';
 
   try {
-    const { data: recent } = await sb
+    const { data: recent, error: recentErr } = await sb
       .from('blog_posts').select('title, slug').order('published_at', { ascending: false }).limit(80);
+    if (recentErr) throw new Error(`Could not read existing posts: ${recentErr.message}`);
     const existingTitles = (recent || []).map((p: { title: string }) => p.title);
     const existingSlugs = new Set((recent || []).map((p: { slug: string }) => p.slug));
     const theme = THEMES[Math.floor(Date.now() / 86400000) % THEMES.length];
@@ -162,13 +166,28 @@ ${existingTitles.join('\n') || '(none yet)'}`;
       hero_image_alt: photo?.alt ?? null,
       infographic_url: null,
       published_at: now,
-      updated_at: now,
     };
 
     if (dry) return NextResponse.json({ dry: true, words, hero: photo, ...row });
-    const { data, error } = await sb.from('blog_posts').insert(row).select('id, slug').single();
-    if (error) throw new Error(`Insert failed: ${error.message}`);
-    return NextResponse.json({ ok: true, ...data, url: `https://crestwellgetaways.com/blog/${data.slug}` });
+    const res = await fetch(`${url}/functions/v1/receive-article`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${hookToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: row.title,
+        slug: row.slug,
+        content_html: row.content_html,
+        metaDescription: row.meta_description,
+        metaKeywords: row.meta_keywords,
+        tags: row.tags,
+        faqSchema: row.faq_schema,
+        heroImageUrl: row.hero_image_url,
+        heroImageAlt: row.hero_image_alt,
+        publishedAt: row.published_at,
+      }),
+    });
+    const hook = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(`Publish webhook ${res.status}: ${hook.error || 'failed'}`);
+    return NextResponse.json({ ok: true, id: hook.id, url: hook.url });
   } catch (e) {
     console.error('blog cron failed', e);
     return NextResponse.json({ error: e instanceof Error ? e.message : 'failed' }, { status: 500 });
