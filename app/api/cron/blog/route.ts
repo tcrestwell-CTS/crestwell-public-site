@@ -176,9 +176,11 @@ Rules:
 - Genuinely useful, original, 900-1300 words. Concrete tips, structure, and real insight.
 - Never invent prices, specific sailing dates, promotions, statistics, awards, or quotes. Avoid claims that change often (current fares, itineraries, ship names tied to specific years, visa/entry rules) or phrase them generally and tell readers to confirm with an advisor.
 - No medical, legal, or guaranteed-savings claims.
+- Write evergreen content. Never refer to today's date, the current month, season or year, or phrases like "right now", "this time of year" or "since you're reading this in", unless the theme is explicitly seasonal.
+- Only mention other Crestwell articles or pages by name if given in the prompt; otherwise do not claim a separate article exists.
 - End with a short, natural call to action to contact Crestwell for a free quote at /request-quote.
 - HTML only in content_html: <h2>, <h3>, <p>, <ul>, <ol>, <li>, <strong>, <a href="/request-quote">. No <h1>, no scripts, no images.
-Return ONLY a JSON object with keys: primary_keyword (the main search phrase this article targets), image_query (2-4 words for a stock photo search that matches the destination or subject, e.g. "Santorini sunset" or "cruise ship ocean"), title (under 70 chars), meta_description (140-155 chars), tags (comma-separated string, 4-6 tags), content_html (string), faq (array of 3 {question, answer} objects).`;
+Return ONLY a JSON object with keys: primary_keyword (the main search phrase this article targets), image_query (2-4 words for a stock photo search describing a real scene that matches the destination or subject, such as "Santorini sunset", "cruise ship ocean" or "tropical beach resort"; never an object or concept like "suitcase", "camera" or "checklist"), title (under 70 chars), meta_description (140-155 chars), tags (comma-separated string, 4-6 tags), content_html (string), faq (array of 3 {question, answer} objects).`;
 
     const gsc = await getKeywordIdeas();
     const auto = await getAutocompleteIdeas(themeIndex);
