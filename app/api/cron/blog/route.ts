@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { getKeywordIdeas } from '@/lib/gsc';
+import { getAutocompleteIdeas } from '@/lib/autocomplete';
 
 // Auto-publishes one travel/destination article to the website blog.
 // Triggered by Vercel Cron (see vercel.json). Protected by CRON_SECRET.
@@ -165,7 +167,8 @@ export async function GET(req: NextRequest) {
     if (recentErr) throw new Error(`Could not read existing posts: ${recentErr.message}`);
     const existingTitles = (recent || []).map((p: { title: string }) => p.title);
     const existingSlugs = new Set((recent || []).map((p: { slug: string }) => p.slug));
-    const theme = THEMES[Math.floor(Date.now() / 86400000) % THEMES.length];
+    const themeIndex = Math.floor(Date.now() / 86400000) % THEMES.length;
+    const theme = THEMES[themeIndex];
     const month = new Date().toLocaleString('en-US', { month: 'long', year: 'numeric' });
 
     const system = `You write blog articles for Crestwell Travel Services (crestwellgetaways.com), a boutique travel agency in Chattanooga, TN serving travelers across the Southeast. Tone: warm, knowledgeable, practical, first-person plural ("we"). Audience: everyday travelers planning cruises, resorts, group and bucket-list trips.
@@ -175,11 +178,24 @@ Rules:
 - No medical, legal, or guaranteed-savings claims.
 - End with a short, natural call to action to contact Crestwell for a free quote at /request-quote.
 - HTML only in content_html: <h2>, <h3>, <p>, <ul>, <ol>, <li>, <strong>, <a href="/request-quote">. No <h1>, no scripts, no images.
-Return ONLY a JSON object with keys: image_query (2-4 words for a stock photo search that matches the destination or subject, e.g. "Santorini sunset" or "cruise ship ocean"), title (under 70 chars), meta_description (140-155 chars), tags (comma-separated string, 4-6 tags), content_html (string), faq (array of 3 {question, answer} objects).`;
+Return ONLY a JSON object with keys: primary_keyword (the main search phrase this article targets), image_query (2-4 words for a stock photo search that matches the destination or subject, e.g. "Santorini sunset" or "cruise ship ocean"), title (under 70 chars), meta_description (140-155 chars), tags (comma-separated string, 4-6 tags), content_html (string), faq (array of 3 {question, answer} objects).`;
+
+    const gsc = await getKeywordIdeas();
+    const auto = await getAutocompleteIdeas(themeIndex);
+    const parts: string[] = [];
+    if (gsc.ideas?.length) {
+      parts.push(`Real Google searches where our site already appears but ranks below the top results (query | impressions | average position):\n${gsc.ideas.map((i) => `${i.query} | ${i.impressions} | ${i.position}`).join('\n')}`);
+    }
+    if (auto.length) {
+      parts.push(`Phrases people actually type into Google for this theme:\n${auto.join('\n')}`);
+    }
+    const keywordBlock = parts.length
+      ? `\n\n${parts.join('\n\n')}\nIf one of these fits the theme and is not already covered by an existing title, make it the primary keyword: use the exact phrase naturally in the title, the first paragraph and one heading. Prefer the Search Console queries when one fits. Otherwise choose your own topic within the theme. Never put a year or date in the title unless the phrase is clearly date-specific.`
+      : '';
 
     const user = `Today is ${month}. Theme for this article: ${theme}.
 Pick a specific, search-worthy topic within that theme. It must NOT duplicate or closely overlap any of these existing titles:
-${existingTitles.join('\n') || '(none yet)'}`;
+${existingTitles.join('\n') || '(none yet)'}${keywordBlock}`;
 
     const out = extractJson(await claude(system, user));
     if (!out.title || !out.content_html || !out.meta_description) throw new Error('Incomplete article from model');
@@ -202,7 +218,7 @@ ${existingTitles.join('\n') || '(none yet)'}`;
       slug,
       title: String(out.title).slice(0, 120),
       meta_description: String(out.meta_description).slice(0, 170),
-      meta_keywords: String(out.tags || ''),
+      meta_keywords: [out.primary_keyword, out.tags].filter(Boolean).join(', ').slice(0, 300),
       tags: String(out.tags || ''),
       content_html,
       faq_schema: Array.isArray(out.faq) ? out.faq.slice(0, 5) : [],
@@ -213,7 +229,7 @@ ${existingTitles.join('\n') || '(none yet)'}`;
       published_at: now,
     };
 
-    if (dry) return NextResponse.json({ dry: true, words, hero: photo, ...row });
+    if (dry) return NextResponse.json({ dry: true, words, hero: photo, keyword_source: { search_console: gsc.note, autocomplete: auto.length }, primary_keyword: out.primary_keyword ?? null, ...row });
     const res = await fetch(`${url}/functions/v1/receive-article`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${hookToken}`, 'Content-Type': 'application/json' },
