@@ -148,6 +148,10 @@ export default function Footer() {
                 { label: 'Knoxville, TN', href: '/travel-agent-knoxville' },
                 { label: 'Memphis, TN', href: '/travel-agent-memphis' },
                 { label: 'Savannah, GA', href: '/travel-agent-savannah' },
+                { label: 'Tampa, FL', href: '/travel-agent-tampa' },
+                { label: 'Orlando, FL', href: '/travel-agent-orlando' },
+                { label: 'Jacksonville, FL', href: '/travel-agent-jacksonville' },
+                { label: 'Pensacola, FL', href: '/travel-agent-pensacola' },
               ].map(item => (
                 <li key={item.href}>
                   <Link

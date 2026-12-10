@@ -96,7 +96,7 @@ export default function HomePage() {
                   { region: 'Georgia', services: <><a href="/travel-agent-atlanta" style={{color:'inherit',borderBottom:'1px dotted var(--gold)',textDecoration:'none'}}>Atlanta</a>, <a href="/travel-agent-savannah" style={{color:'inherit',borderBottom:'1px dotted var(--gold)',textDecoration:'none'}}>Savannah</a> &amp; Augusta</> },
                   { region: 'Tennessee', services: <><a href="/travel-agent-nashville" style={{color:'inherit',borderBottom:'1px dotted var(--gold)',textDecoration:'none'}}>Nashville</a>, <a href="/travel-agent-knoxville" style={{color:'inherit',borderBottom:'1px dotted var(--gold)',textDecoration:'none'}}>Knoxville</a> &amp; <a href="/travel-agent-memphis" style={{color:'inherit',borderBottom:'1px dotted var(--gold)',textDecoration:'none'}}>Memphis</a></> },
                   { region: 'Alabama', services: <><a href="/travel-agent-birmingham" style={{color:'inherit',borderBottom:'1px dotted var(--gold)',textDecoration:'none'}}>Birmingham</a> &amp; <a href="/travel-agent-huntsville" style={{color:'inherit',borderBottom:'1px dotted var(--gold)',textDecoration:'none'}}>Huntsville</a></> },
-                  { region: 'Florida', services: <>Group &amp; cruise travel from Jacksonville to Pensacola</> },
+                  { region: 'Florida', services: <><a href="/travel-agent-tampa" style={{color:'inherit',borderBottom:'1px dotted var(--gold)',textDecoration:'none'}}>Tampa</a>, <a href="/travel-agent-orlando" style={{color:'inherit',borderBottom:'1px dotted var(--gold)',textDecoration:'none'}}>Orlando</a>, <a href="/travel-agent-jacksonville" style={{color:'inherit',borderBottom:'1px dotted var(--gold)',textDecoration:'none'}}>Jacksonville</a> &amp; <a href="/travel-agent-pensacola" style={{color:'inherit',borderBottom:'1px dotted var(--gold)',textDecoration:'none'}}>Pensacola</a></> },
                 ].map((r, i) => (
                   <div key={i} style={{ padding: '16px', background: 'var(--cream)', borderLeft: '3px solid var(--gold)' }}>
                     <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--navy)', marginBottom: 4, letterSpacing: '0.05em' }}>{r.region}</div>
@@ -405,6 +405,10 @@ export default function HomePage() {
               { city: 'Knoxville', slug: 'knoxville', state: 'TN' },
               { city: 'Memphis', slug: 'memphis', state: 'TN' },
               { city: 'Savannah', slug: 'savannah', state: 'GA' },
+              { city: 'Tampa', slug: 'tampa', state: 'FL' },
+              { city: 'Orlando', slug: 'orlando', state: 'FL' },
+              { city: 'Jacksonville', slug: 'jacksonville', state: 'FL' },
+              { city: 'Pensacola', slug: 'pensacola', state: 'FL' },
             ].map(({ city, slug, state }) => (
               <a
                 key={slug}
