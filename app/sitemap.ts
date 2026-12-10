@@ -132,6 +132,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const cityEntries: MetadataRoute.Sitemap = [
     'atlanta', 'nashville', 'birmingham', 'chattanooga',
     'huntsville', 'knoxville', 'memphis', 'savannah',
+    'tampa', 'orlando', 'jacksonville', 'pensacola',
   ].map((city) => ({
     url: `${SITE_URL}/travel-agent-${city}`,
     lastModified: new Date(now),

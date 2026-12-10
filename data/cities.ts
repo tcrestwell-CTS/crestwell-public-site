@@ -621,4 +621,213 @@ export const cities: CityData[] = [
       },
     ],
   },
+
+  // ---------------- TAMPA ----------------
+  {
+    slug: "tampa",
+    city: "Tampa",
+    cityWithState: "Tampa, FL",
+    metaTitle: "Travel Agent Tampa | Cruises & All-Inclusive | Crestwell",
+    metaDescription:
+      "Tampa's personal cruise and all-inclusive vacation advisor. ASTA & CLIA certified, no booking fees, quotes within 24 hours. Florida Seller of Travel ST46414.",
+    primaryKeyword: "travel agent Tampa",
+    neighborhoods: ["Tampa", "St. Petersburg", "Clearwater", "Brandon", "Wesley Chapel", "Riverview", "Lakeland"],
+    majorAirport: {
+      code: "TPA",
+      name: "Tampa International",
+      note: "TPA is a convenient, easy-to-navigate airport with nonstop service to many Caribbean and Mexico destinations, which makes all-inclusive resort trips simple to plan.",
+    },
+    heroSubhead:
+      "Planning a cruise or resort vacation shouldn't feel like a second job. Tell us what you want and we'll send you three hand-picked options within 24 hours, with no booking fees.",
+    localAngle:
+      "Tampa travelers have an advantage most of the country doesn't: a cruise port in town and several more within a day's drive. That makes the decision less about getting to the ship and more about choosing the right itinerary, cruise line and cabin, which is where an advisor earns their keep.\n\nWe're based in Chattanooga, so we work with Tampa clients by phone, email and video, the same way we do with travelers across the Southeast. Every trip is handled by a licensed advisor, and we're registered with the State of Florida as a Seller of Travel (ST46414).",
+    closestPorts: [
+      { name: "Port Tampa Bay", state: "FL", driveTime: "Under 30 min from downtown", cruiseLines: "Several major lines sail from Tampa; ask us for current sailings", bestFor: "The easiest embarkation: no flight needed" },
+      { name: "Port Canaveral", state: "FL", driveTime: "About 2 hr", cruiseLines: "Major lines including Disney, Carnival, Royal Caribbean, Norwegian and MSC", bestFor: "Disney sailings and a wide range of short Caribbean cruises" },
+      { name: "Port Everglades (Fort Lauderdale)", state: "FL", driveTime: "About 4 hr", cruiseLines: "Major lines including Royal Caribbean, Carnival, Celebrity and Holland America", bestFor: "A very large selection of itineraries" },
+      { name: "Port of Miami", state: "FL", driveTime: "About 4 hr", cruiseLines: "Major lines including Royal Caribbean, Norwegian, MSC, Virgin Voyages and Celebrity", bestFor: "The newest ships and the widest choice" },
+    ],
+    drivingVsFlying:
+      "For a Tampa traveler, driving is the right call for almost every Florida port. Port Tampa Bay is a short drive, Port Canaveral is a manageable day trip, and even Miami and Fort Lauderdale are doable. If you're heading to the east coast ports, consider arriving the day before sailing so a traffic delay never puts the cruise at risk. Ask us about hotel and parking packages near the port.",
+    testimonials: [],
+    faqs: [
+      {
+        q: "Are you registered to sell travel in Florida?",
+        a: "Yes. Crestwell Travel Services is registered with the State of Florida as a Seller of Travel, registration number ST46414.",
+      },
+      {
+        q: "What's the closest cruise port to Tampa?",
+        a: "Port Tampa Bay is in the city itself, usually under half an hour from most Tampa neighborhoods. Port Canaveral is about two hours away and has the widest selection of nearby sailings.",
+      },
+      {
+        q: "Do you work with Tampa-area groups and churches?",
+        a: "Yes. Group travel is one of our specialties, including church groups, family reunions, weddings and club trips. Groups can earn amenities and sometimes a free berth for the organizer, depending on the cruise line.",
+      },
+      {
+        q: "Can you plan a honeymoon or all-inclusive resort trip from Tampa?",
+        a: "Yes. We book all-inclusive resorts across the Caribbean and Mexico and can match you with a resort that fits your budget and travel style, including flights from TPA.",
+      },
+      {
+        q: "Do you charge a planning fee?",
+        a: "No. Our planning services are complimentary. We're compensated by the cruise lines and resorts we book with, so there's no booking fee to you.",
+      },
+    ],
+  },
+
+  // ---------------- ORLANDO ----------------
+  {
+    slug: "orlando",
+    city: "Orlando",
+    cityWithState: "Orlando, FL",
+    metaTitle: "Travel Agent Orlando | Cruises & All-Inclusive | Crestwell",
+    metaDescription:
+      "Orlando's personal cruise and all-inclusive vacation advisor. ASTA & CLIA certified, no booking fees, quotes within 24 hours. Florida Seller of Travel ST46414.",
+    primaryKeyword: "travel agent Orlando",
+    neighborhoods: ["Orlando", "Winter Park", "Kissimmee", "Lake Nona", "Winter Garden", "Sanford", "Oviedo"],
+    majorAirport: {
+      code: "MCO",
+      name: "Orlando International",
+      note: "MCO is one of the busiest airports in the country, with broad nonstop service to the Caribbean, Mexico and Europe, so most resort trips don't need a connection.",
+    },
+    heroSubhead:
+      "Planning a cruise or resort vacation shouldn't feel like a second job. Tell us what you want and we'll send you three hand-picked options within 24 hours, with no booking fees.",
+    localAngle:
+      "Orlando sits about an hour from Port Canaveral and within a few hours of several other major cruise ports, so Central Florida travelers can choose among a lot of itineraries without ever boarding a plane. The hard part is deciding which ship and which cabin are worth it.\n\nWe're based in Chattanooga and work with Orlando clients by phone, email and video. We're registered with the State of Florida as a Seller of Travel (ST46414), and our advice costs you nothing extra.",
+    closestPorts: [
+      { name: "Port Canaveral", state: "FL", driveTime: "About 1 hr", cruiseLines: "Major lines including Disney, Carnival, Royal Caribbean, Norwegian and MSC", bestFor: "Disney sailings and short Caribbean and Bahamas cruises" },
+      { name: "Port Tampa Bay", state: "FL", driveTime: "About 1.5 hr", cruiseLines: "Several major lines; ask us for current sailings", bestFor: "A quieter port with simple logistics" },
+      { name: "Port Everglades (Fort Lauderdale)", state: "FL", driveTime: "About 3 hr", cruiseLines: "Major lines including Royal Caribbean, Carnival, Celebrity and Holland America", bestFor: "A very large selection of itineraries" },
+      { name: "Port of Miami", state: "FL", driveTime: "About 3.5 hr", cruiseLines: "Major lines including Royal Caribbean, Norwegian, MSC, Virgin Voyages and Celebrity", bestFor: "The newest ships and the widest choice" },
+      { name: "Jacksonville", state: "FL", driveTime: "About 2.5 hr", cruiseLines: "Cruise lines vary by season; ask us for current sailings", bestFor: "Short, simple getaways" },
+    ],
+    drivingVsFlying:
+      "From Orlando, driving to the port is almost always the answer. Port Canaveral is roughly an hour away, which makes it easy to sail on a long weekend. If you're sailing from Miami or Fort Lauderdale, plan to arrive the night before so traffic can never put your embarkation at risk. Ask us about pre-cruise hotels and parking.",
+    testimonials: [],
+    faqs: [
+      {
+        q: "Are you registered to sell travel in Florida?",
+        a: "Yes. Crestwell Travel Services is registered with the State of Florida as a Seller of Travel, registration number ST46414.",
+      },
+      {
+        q: "What's the closest cruise port to Orlando?",
+        a: "Port Canaveral, roughly an hour from most of Orlando. It has the largest selection of sailings nearby, including Disney itineraries.",
+      },
+      {
+        q: "Can you book a cruise combined with an Orlando theme park stay?",
+        a: "Yes. We can plan a land stay before or after your cruise and coordinate the timing so you aren't rushing to the port. Ask us what makes sense for your dates and group.",
+      },
+      {
+        q: "Do you work with Central Florida groups and churches?",
+        a: "Yes. We coordinate church groups, family reunions, weddings and club trips, and groups can earn amenities and sometimes a free berth for the organizer, depending on the cruise line.",
+      },
+      {
+        q: "Do you charge a planning fee?",
+        a: "No. Our planning services are complimentary. We're compensated by the cruise lines and resorts we book with, so there's no booking fee to you.",
+      },
+    ],
+  },
+
+  // ---------------- JACKSONVILLE ----------------
+  {
+    slug: "jacksonville",
+    city: "Jacksonville",
+    cityWithState: "Jacksonville, FL",
+    metaTitle: "Travel Agent Jacksonville | Cruises & Resorts | Crestwell",
+    metaDescription:
+      "Jacksonville's personal cruise and resort vacation advisor. ASTA & CLIA certified, no booking fees, military and group travel. Florida Seller of Travel ST46414.",
+    primaryKeyword: "travel agent Jacksonville",
+    neighborhoods: ["Jacksonville", "Jacksonville Beach", "Orange Park", "St. Augustine", "Ponte Vedra", "Fernandina Beach", "Fleming Island"],
+    majorAirport: {
+      code: "JAX",
+      name: "Jacksonville International",
+      note: "JAX is an easy airport to use, with connections to most major hubs, which makes it simple to reach resort and international destinations.",
+    },
+    heroSubhead:
+      "Planning a cruise or resort vacation shouldn't feel like a second job. Tell us what you want and we'll send you three hand-picked options within 24 hours, with no booking fees.",
+    localAngle:
+      "Jacksonville has a cruise terminal in town and Port Canaveral about two hours south, so there's a lot to choose from without flying. Northeast Florida is also home to a large military community around NAS Jacksonville and Naval Station Mayport, and we've built Journey of Honor, a program for veteran and military families.\n\nWe're based in Chattanooga and work with Jacksonville clients by phone, email and video. We're registered with the State of Florida as a Seller of Travel (ST46414), and our advice costs you nothing extra.",
+    closestPorts: [
+      { name: "Jacksonville (JAXPORT)", state: "FL", driveTime: "About 20-30 min from most areas", cruiseLines: "Cruise lines vary by season; ask us for current sailings", bestFor: "Short, simple getaways with no flight" },
+      { name: "Port Canaveral", state: "FL", driveTime: "About 2 hr", cruiseLines: "Major lines including Disney, Carnival, Royal Caribbean, Norwegian and MSC", bestFor: "The widest choice nearby, including Disney" },
+      { name: "Port Tampa Bay", state: "FL", driveTime: "About 3.5 hr", cruiseLines: "Several major lines; ask us for current sailings", bestFor: "Simple logistics and Western Caribbean itineraries" },
+      { name: "Port of Miami", state: "FL", driveTime: "About 5.5 hr", cruiseLines: "Major lines including Royal Caribbean, Norwegian, MSC, Virgin Voyages and Celebrity", bestFor: "The newest ships and the widest choice" },
+    ],
+    drivingVsFlying:
+      "From Jacksonville you can drive to most Florida ports in a day, and JAXPORT or Port Canaveral are easy drives. For Miami and Fort Lauderdale, plan to arrive the night before sailing. For resort trips farther away, JAX has enough connections that flying is usually simple; we'll help you compare.",
+    testimonials: [],
+    faqs: [
+      {
+        q: "Are you registered to sell travel in Florida?",
+        a: "Yes. Crestwell Travel Services is registered with the State of Florida as a Seller of Travel, registration number ST46414.",
+      },
+      {
+        q: "What's the closest cruise port to Jacksonville?",
+        a: "JAXPORT, the cruise terminal in Jacksonville, is usually a short drive. Port Canaveral is about two hours south and has more itineraries to choose from.",
+      },
+      {
+        q: "Do you offer travel programs for military and veteran families?",
+        a: "Yes. Journey of Honor is our program for veteran and military families. Contact us and we'll tell you what's available for your family or group.",
+      },
+      {
+        q: "Do you work with Northeast Florida groups and churches?",
+        a: "Yes. We coordinate church groups, family reunions, weddings and club trips, and groups can earn amenities and sometimes a free berth for the organizer, depending on the cruise line.",
+      },
+      {
+        q: "Do you charge a planning fee?",
+        a: "No. Our planning services are complimentary. We're compensated by the cruise lines and resorts we book with, so there's no booking fee to you.",
+      },
+    ],
+  },
+
+  // ---------------- PENSACOLA ----------------
+  {
+    slug: "pensacola",
+    city: "Pensacola",
+    cityWithState: "Pensacola, FL",
+    metaTitle: "Travel Agent Pensacola | Cruises & Resorts | Crestwell",
+    metaDescription:
+      "Pensacola's personal cruise and resort vacation advisor. ASTA & CLIA certified, no booking fees, military and group travel. Florida Seller of Travel ST46414.",
+    primaryKeyword: "travel agent Pensacola",
+    neighborhoods: ["Pensacola", "Gulf Breeze", "Pensacola Beach", "Milton", "Navarre", "Fort Walton Beach", "Destin"],
+    majorAirport: {
+      code: "PNS",
+      name: "Pensacola International",
+      note: "PNS handles regional flights with connections to major hubs, so many resort trips involve one connection, and we'll help you compare routes.",
+    },
+    heroSubhead:
+      "Planning a cruise or resort vacation shouldn't feel like a second job. Tell us what you want and we'll send you three hand-picked options within 24 hours, with no booking fees.",
+    localAngle:
+      "Pensacola isn't near Florida's big east-coast cruise ports, but it is close to Mobile and New Orleans, two Gulf Coast ports that are easy drives and sail to Western Caribbean destinations. For many Panhandle families, that's the simplest way to cruise.\n\nThe Pensacola area also has a large military community, and we've built Journey of Honor, a program for veteran and military families. We're based in Chattanooga and work with Panhandle clients by phone, email and video, and we're registered with the State of Florida as a Seller of Travel (ST46414).",
+    closestPorts: [
+      { name: "Port of Mobile", state: "AL", driveTime: "About 1 hr", cruiseLines: "Carnival", bestFor: "The closest drive-to port, with Western Caribbean sailings" },
+      { name: "New Orleans", state: "LA", driveTime: "About 3 hr", cruiseLines: "Major lines including Carnival, Norwegian and Royal Caribbean", bestFor: "Longer Western Caribbean itineraries with a fun pre-cruise city" },
+      { name: "Port Tampa Bay", state: "FL", driveTime: "About 5.5 hr", cruiseLines: "Several major lines; ask us for current sailings", bestFor: "A straightforward Florida departure" },
+      { name: "Port Canaveral", state: "FL", driveTime: "About 6 hr", cruiseLines: "Major lines including Disney, Carnival, Royal Caribbean, Norwegian and MSC", bestFor: "Disney sailings and the widest choice" },
+    ],
+    drivingVsFlying:
+      "From Pensacola, Mobile and New Orleans are easy drives, so those are the ports where driving clearly wins. For Florida east-coast ports it's a long day in the car, and a flight plus a pre-cruise hotel may be the better choice. We'll compare the options for your dates and group size.",
+    testimonials: [],
+    faqs: [
+      {
+        q: "Are you registered to sell travel in Florida?",
+        a: "Yes. Crestwell Travel Services is registered with the State of Florida as a Seller of Travel, registration number ST46414.",
+      },
+      {
+        q: "What's the closest cruise port to Pensacola?",
+        a: "The Port of Mobile, Alabama is roughly an hour away. New Orleans is about three hours away and offers more itineraries and cruise lines.",
+      },
+      {
+        q: "Do you offer travel programs for military and veteran families?",
+        a: "Yes. Journey of Honor is our program for veteran and military families. Contact us and we'll tell you what's available for your family or group.",
+      },
+      {
+        q: "Do you work with Panhandle groups and churches?",
+        a: "Yes. We coordinate church groups, family reunions, weddings and club trips, and groups can earn amenities and sometimes a free berth for the organizer, depending on the cruise line.",
+      },
+      {
+        q: "Do you charge a planning fee?",
+        a: "No. Our planning services are complimentary. We're compensated by the cruise lines and resorts we book with, so there's no booking fee to you.",
+      },
+    ],
+  },
 ];
