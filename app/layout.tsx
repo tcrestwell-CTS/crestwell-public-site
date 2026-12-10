@@ -27,6 +27,7 @@ const OG_IMAGE = 'https://crestwellgetaways.com/images/og-crestwell.png';
 // Fix: Title trimmed to under 60 chars
 export const metadata: Metadata = {
   metadataBase: new URL('https://crestwellgetaways.com'),
+  alternates: { canonical: './' },
   title: {
     template: '%s',
     default: 'Crestwell Travel Services | Cruises, Resorts & Group Travel',

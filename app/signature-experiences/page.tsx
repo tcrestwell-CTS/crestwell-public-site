@@ -10,9 +10,9 @@ const DESC =
 export const metadata: Metadata = {
   title: TITLE,
   description: DESC,
-  alternates: { canonical: "https://www.crestwellgetaways.com/signature-experiences" },
+  alternates: { canonical: "https://crestwellgetaways.com/signature-experiences" },
   openGraph: {
-    images: [{ url: 'https://crestwellgetaways.com/images/og-crestwell.png', width: 1200, height: 630, alt: 'Crestwell Travel Services' }], title: TITLE, description: DESC, url: "https://www.crestwellgetaways.com/signature-experiences", type: "website" },
+    images: [{ url: 'https://crestwellgetaways.com/images/og-crestwell.png', width: 1200, height: 630, alt: 'Crestwell Travel Services' }], title: TITLE, description: DESC, url: "https://crestwellgetaways.com/signature-experiences", type: "website" },
 };
 
 export default function SignatureExperiencesPage() {

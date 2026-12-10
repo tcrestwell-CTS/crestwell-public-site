@@ -6,12 +6,12 @@ export const metadata: Metadata = {
   title: "Journey of Honor — Veteran & Military Family Travel | Crestwell Travel Services",
   description:
     "A dedicated travel program for veterans, active-duty service members and their families — cruises, all-inclusive resorts and guided land trips, planned by an advisor who understands your service.",
-  alternates: { canonical: "https://www.crestwellgetaways.com/journey-of-honor" },
+  alternates: { canonical: "https://crestwellgetaways.com/journey-of-honor" },
   openGraph: {
     title: "Journey of Honor — Veteran & Military Family Travel | Crestwell Travel Services",
     description:
       "A dedicated travel program for veterans, active-duty service members and their families — cruises, all-inclusive resorts and guided land trips, planned by an advisor who understands your service.",
-    url: "https://www.crestwellgetaways.com/journey-of-honor",
+    url: "https://crestwellgetaways.com/journey-of-honor",
     type: "website",
     images: [{ url: "/images/veterans-og.jpg", width: 1140, height: 655 }],
   },
