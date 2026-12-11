@@ -1,4 +1,3 @@
-diff --git a/app/api/quote/route.ts b/app/api/quote/route.ts
 index bb134ff..e3fc2bc 100644
 --- a/app/api/quote/route.ts
 +++ b/app/api/quote/route.ts
