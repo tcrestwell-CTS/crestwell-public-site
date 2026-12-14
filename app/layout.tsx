@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   alternates: { canonical: './' },
   title: {
     template: '%s',
-    default: 'Crestwell Travel Services | Cruises, Resorts & Group Travel',
+    default: 'Chattanooga Travel Agency | Cruises, Resorts & Group Travel | Crestwell',
   },
   description: 'Boutique travel agency in Chattanooga specializing in cruises, all-inclusive resorts, and group vacations across GA, TN & AL.',
   keywords: ['travel agency', 'cruises', 'all-inclusive', 'family vacations', 'Georgia', 'Tennessee', 'Alabama', 'Chattanooga'],
