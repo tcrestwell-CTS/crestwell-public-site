@@ -2,8 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import { trackGenerateLead } from "@/lib/track-generate-lead";
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 export default function RequestForm() {
+  const [cfToken, setCfToken] = useState('');
+  const [cfReset, setCfReset] = useState(0);
   const [status, setStatus] = useState<"idle" | "sending" | "ok" | "error">("idle");
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -17,10 +20,11 @@ export default function RequestForm() {
     const last_name = nameParts.slice(1).join(" ") || "-";
 
     try {
+    setCfReset((n) => n + 1);
       const res = await fetch("/api/signature-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+        body: JSON.stringify({ cf_turnstile_token: cfToken,
           first_name,
           last_name,
           email: data.email,
@@ -113,7 +117,8 @@ export default function RequestForm() {
           <input type="text" name="company" style={{ display: "none" }} tabIndex={-1} autoComplete="off" />
         </div>
         <div className="f-sub">
-          <button className="btn-gold" type="submit" disabled={status === "sending"}>
+          <div style={{ margin: '12px 0' }}><TurnstileWidget action="signature_request" onToken={setCfToken} resetSignal={cfReset} /></div>
+          <button className="btn-gold" type="submit" disabled={(status === "sending") || !cfToken}>
             {status === "sending" ? "Sending…" : "Request an Invitation"}
           </button>
         </div>

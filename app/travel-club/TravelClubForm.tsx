@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { getAttribution } from '@/lib/utm-capture';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 const INTERESTS = [
   { v: 'cruise', l: 'Cruises' },
@@ -21,6 +22,8 @@ const field: React.CSSProperties = { width: '100%', padding: '12px 14px', border
 const label: React.CSSProperties = { display: 'block', fontSize: '0.72rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--slate)', marginBottom: 6 };
 
 export default function TravelClubForm() {
+  const [cfToken, setCfToken] = useState('');
+  const [cfReset, setCfReset] = useState(0);
   const [form, setForm] = useState({ first_name: '', last_name: '', email: '', phone: '', traveler_type: '', budget_style: '', preferred_destinations: '', travel_timeframe: '', website: '' });
   const [interests, setInterests] = useState<string[]>([]);
   const [consent, setConsent] = useState(false);
@@ -39,10 +42,11 @@ export default function TravelClubForm() {
     setBusy(true);
     try {
       const a = getAttribution();
+    setCfReset((n) => n + 1);
       const res = await fetch('/api/travel-club', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, ...a, travel_interests: interests, marketing_consent: true, source: 'travel-club-page' }),
+        body: JSON.stringify({ cf_turnstile_token: cfToken, ...form, ...a, travel_interests: interests, marketing_consent: true, source: 'travel-club-page' }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error || 'Something went wrong. Please try again.');
@@ -110,7 +114,8 @@ export default function TravelClubForm() {
       </label>
 
       {error && <p role="alert" style={{ color: '#b91c1c', fontSize: '0.88rem', margin: 0 }}>{error}</p>}
-      <button type="submit" disabled={busy} className="btn-primary" style={{ justifySelf: 'start', opacity: busy ? 0.6 : 1 }}>{busy ? 'Joining…' : 'Join the Travel Club'}</button>
+      <div style={{ margin: '12px 0' }}><TurnstileWidget action="travel_club" onToken={setCfToken} resetSignal={cfReset} /></div>
+      <button type="submit" disabled={(busy) || !cfToken} className="btn-primary" style={{ justifySelf: 'start', opacity: busy ? 0.6 : 1 }}>{busy ? 'Joining…' : 'Join the Travel Club'}</button>
     </form>
   );
 }

@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { travelClubWelcomeHtml } from '@/lib/emails/travel-club-welcome';
+import { requireHuman } from '@/lib/turnstile';
 
 const INTERESTS = ['cruise', 'resort', 'international', 'luxury', 'group'];
 const TRAVELER_TYPES = ['solo', 'couples', 'family', 'friends'];
@@ -16,6 +17,8 @@ const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0
 export async function POST(request: NextRequest) {
   let body: Record<string, unknown>;
   try { body = await request.json(); } catch { return NextResponse.json({ error: 'Invalid request' }, { status: 400 }); }
+  const blocked = await requireHuman(request, body, 'travel_club');
+  if (blocked) return blocked;
 
   const email = str(body.email, 254)?.toLowerCase() || '';
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {

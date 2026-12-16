@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { requireHuman } from '@/lib/turnstile';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -9,7 +10,10 @@ export async function POST(req: Request) {
   const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
   try {
-    const { name, email, source } = await req.json();
+    const body = await req.json();
+    const blocked = await requireHuman(req, body, 'circle_join');
+    if (blocked) return blocked;
+    const { name, email, source } = body;
 
     // Check how many founding members have already joined
     const countRes = await fetch(

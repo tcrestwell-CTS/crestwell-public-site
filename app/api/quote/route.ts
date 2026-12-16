@@ -2,6 +2,7 @@
 // Updated to capture UTM parameters + gclid for Google Ads attribution
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { requireHuman } from '@/lib/turnstile';
 
 // Agent storefronts ({slug}.crestwelltravels.com, a different domain
 // entirely) submit quotes here in-page via a popup instead of navigating
@@ -29,6 +30,17 @@ export async function POST(request: NextRequest) {
   );
 
   const body = await request.json();
+  // Agent storefronts ({slug}.crestwelltravels.com) post here cross-origin and do not render the widget yet, so a
+  // request with no token from one of those origins is let through. A browser sets Origin itself, but a script can
+  // fake it, so this is a known gap: close it by adding the widget to the storefronts, then delete this branch.
+  const origin = request.headers.get('origin') ?? '';
+  const storefront = /^https:\/\/([a-z0-9-]+\.)?crestwelltravels\.com$/i.test(origin) && !body.cf_turnstile_token;
+  if (storefront) {
+    delete body.cf_turnstile_token;
+  } else {
+    const blocked = await requireHuman(request, body, 'quote', cors);
+    if (blocked) return blocked;
+  }
   const {
     first_name, last_name, email, phone,
     trip_type, destination, departure_date,

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { EmailField, HoneypotField } from '@/components/EmailField';
 import { useSearchParams } from 'next/navigation';
 import { getAttribution } from '@/lib/utm-capture';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 const tripTypes = [
   'Cruise Vacation',
@@ -58,6 +59,8 @@ const initialForm = {
 };
 
 function RequestQuoteForm() {
+  const [cfToken, setCfToken] = useState('');
+  const [cfReset, setCfReset] = useState(0);
   const searchParams = useSearchParams();
   const railTripName = searchParams.get('trip') || '';
   // Present when this form was reached via an agent's personal storefront
@@ -168,10 +171,11 @@ function RequestQuoteForm() {
           }
         : {};
 
+    setCfReset((n) => n + 1);
       const res = await fetch('/api/quote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, ...getAttribution(), assigned_agent_id: agentId || undefined, ...tritonExtras }),
+        body: JSON.stringify({ cf_turnstile_token: cfToken, ...form, ...getAttribution(), assigned_agent_id: agentId || undefined, ...tritonExtras }),
       });
       if (!res.ok) {
         // Was discarding the API's actual error message and always showing
@@ -494,7 +498,8 @@ function RequestQuoteForm() {
                       ← Back
                     </button>
                     <HoneypotField value={honeypot} onChange={setHoneypot} />
-                    <button type="submit" className="btn-primary" disabled={submitting} style={{ opacity: submitting ? 0.6 : 1, minWidth: 160 }}>
+                    <div style={{ margin: '12px 0' }}><TurnstileWidget action="quote" onToken={setCfToken} resetSignal={cfReset} /></div>
+                    <button type="submit" className="btn-primary" disabled={(submitting) || !cfToken} style={{ opacity: submitting ? 0.6 : 1, minWidth: 160 }}>
                       {submitting ? 'Submitting…' : 'Submit Request'}
                     </button>
                   </div>

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { EmailField, useEmailValidation } from '@/components/EmailField';
 import { trackGenerateLead } from '@/lib/track-generate-lead';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 const PROVIDERS = [
   { id: 'enterprise', name: 'Enterprise',  logo: '🔴', tagline: 'Best loyalty program' },
@@ -96,6 +97,8 @@ const INITIAL_FORM: FormState = {
 };
 
 export default function CarRentalPage() {
+  const [cfToken, setCfToken] = useState('');
+  const [cfReset, setCfReset] = useState(0);
   const emailValidation = useEmailValidation();
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
@@ -131,10 +134,11 @@ export default function CarRentalPage() {
     if (!step3Valid) return;
     setSubmitting(true);
     setError('');
+    setCfReset((n) => n + 1);
     fetch('/api/car-rental', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, pickupLocation: pickupDisplay, dropoffLocation: dropoffDisplay }),
+      body: JSON.stringify({ cf_turnstile_token: cfToken, ...form, pickupLocation: pickupDisplay, dropoffLocation: dropoffDisplay }),
     })
       .then(res => res.json().then(data => ({ ok: res.ok, data })))
       .then(({ ok, data }) => {
@@ -444,7 +448,8 @@ export default function CarRentalPage() {
 
             <div style={{ display: 'flex', gap: 12 }}>
               <button onClick={() => setStep(2)} style={btnBk}>&#x2190; Back</button>
-              <button onClick={doSubmit} disabled={!step3Valid || submitting} style={{ ...btnNav(step3Valid && !submitting), flex: 1 }}>
+              <div style={{ margin: '12px 0' }}><TurnstileWidget action="car_rental" onToken={setCfToken} resetSignal={cfReset} /></div>
+              <button onClick={doSubmit} disabled={(!step3Valid || submitting) || !cfToken} style={{ ...btnNav(step3Valid && !submitting), flex: 1 }}>
                 {submitting ? 'Submitting...' : 'Submit Rental Request'}
               </button>
             </div>

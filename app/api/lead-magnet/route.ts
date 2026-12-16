@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireHuman } from '@/lib/turnstile';
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY!;
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -18,7 +19,10 @@ export async function OPTIONS() {
 
 export async function POST(req: NextRequest) {
   try {
-    const { name, email, city } = await req.json();
+    const body = await req.json();
+    const blocked = await requireHuman(req, body, 'lead_magnet', CORS);
+    if (blocked) return blocked;
+    const { name, email, city } = body;
 
     if (!email || !email.includes("@")) {
       return NextResponse.json({ error: "Valid email required" }, { status: 400, headers: CORS });
