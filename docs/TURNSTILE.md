@@ -18,6 +18,7 @@ Optional env: `TURNSTILE_HOSTNAMES` (comma separated; default `crestwellgetaways
 | /vacations-by-rail brochure | /api/rail-brochure | rail_brochure |
 | /the-circle | /api/circle-join | circle_join |
 | /car-rental | /api/car-rental | car_rental |
+| /pay (card) | /api/pay/intent | pay |
 
 The server accepts a token only if Cloudflare says `success`, the `action` matches the route, and the hostname is allowed. Any failure, including a Cloudflare outage, returns 403 (fail closed). Tokens are single use, so each form resets its widget after a submit.
 
