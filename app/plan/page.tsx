@@ -4,6 +4,7 @@ import { EmailField, useEmailValidation } from '@/components/EmailField';
 import { useState } from 'react';
 import Link from 'next/link';
 import { trackGenerateLead } from '@/lib/track-generate-lead';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -127,6 +128,8 @@ function RadioGroup({ options, value, onChange }: { options: string[]; value: st
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function PlanPage() {
+  const [cfToken, setCfToken] = useState('');
+  const [cfReset, setCfReset] = useState(0);
   const [step, setStep] = useState(1);
   const emailValidation = useEmailValidation();
   const [form, setForm] = useState<Form>(INITIAL);
@@ -172,10 +175,11 @@ export default function PlanPage() {
         must_haves: form.must_haves.join(', '),
         source: 'plan-page',
       };
+    setCfReset((n) => n + 1);
       const res = await fetch('/api/quote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: JSON.stringify({ cf_turnstile_token: cfToken,
           ...getAttribution(),
           first_name: form.full_name.split(' ')[0] || form.full_name,
           last_name: form.full_name.split(' ').slice(1).join(' ') || '',
@@ -540,10 +544,11 @@ export default function PlanPage() {
                   </div>
                 )}
 
+                <div style={{ margin: '12px 0' }}><TurnstileWidget action="quote" onToken={setCfToken} resetSignal={cfReset} /></div>
                 <button
                   type="button"
                   onClick={handleSubmit}
-                  disabled={submitting}
+                  disabled={submitting || !cfToken}
                   className="btn-primary"
                   style={{ width: '100%', border: 'none', cursor: submitting ? 'not-allowed' : 'pointer', fontSize: '0.88rem', padding: '15px', opacity: submitting ? 0.7 : 1 }}
                 >

@@ -3,8 +3,11 @@
 import { getAttribution } from "@/lib/utm-capture";
 import { useState, type FormEvent } from "react";
 import { trackGenerateLead } from "@/lib/track-generate-lead";
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 export default function LeadForm() {
+  const [cfToken, setCfToken] = useState('');
+  const [cfReset, setCfReset] = useState(0);
   const [status, setStatus] = useState<"idle" | "sending" | "ok" | "error">("idle");
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -27,10 +30,11 @@ export default function LeadForm() {
     ].filter(Boolean).join("\n");
 
     try {
+    setCfReset((n) => n + 1);
       const res = await fetch("/api/quote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+        body: JSON.stringify({ cf_turnstile_token: cfToken,
           ...getAttribution(),
           first_name,
           last_name,
@@ -144,7 +148,8 @@ export default function LeadForm() {
           <input type="text" name="company" style={{ display: "none" }} tabIndex={-1} autoComplete="off" />
         </div>
         <div className="f-sub">
-          <button className="btn-gold" type="submit" disabled={status === "sending"}>
+          <div style={{ margin: '12px 0' }}><TurnstileWidget action="quote" onToken={setCfToken} resetSignal={cfReset} /></div>
+          <button className="btn-gold" type="submit" disabled={(status === "sending") || !cfToken}>
             {status === "sending" ? "Sending…" : "Start Planning My Trip"}
           </button>
         </div>

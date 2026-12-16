@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { EmailField, HoneypotField } from '@/components/EmailField';
 import { trackGenerateLead } from '@/lib/track-generate-lead';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 const subjects = [
   'General Inquiry',
@@ -37,6 +38,8 @@ const socialLinks = [
 ];
 
 export default function ContactPage() {
+  const [cfToken, setCfToken] = useState('');
+  const [cfReset, setCfReset] = useState(0);
   const [form, setForm] = useState(initialForm);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -55,10 +58,11 @@ export default function ContactPage() {
     setSubmitting(true);
     setError('');
     try {
+    setCfReset((n) => n + 1);
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, cf_turnstile_token: cfToken }),
       });
       if (!res.ok) throw new Error('Something went wrong. Please try again.');
       trackGenerateLead({
@@ -238,7 +242,8 @@ export default function ContactPage() {
                 )}
 
                 <HoneypotField value={honeypot} onChange={setHoneypot} />
-                <button type="submit" className="btn-primary" disabled={submitting} style={{ marginTop: 28, width: '100%', opacity: submitting ? 0.6 : 1, cursor: submitting ? 'not-allowed' : 'pointer' }}>
+                <div style={{ margin: '12px 0' }}><TurnstileWidget action="contact" onToken={setCfToken} resetSignal={cfReset} /></div>
+                <button type="submit" className="btn-primary" disabled={(submitting) || !cfToken} style={{ marginTop: 28, width: '100%', opacity: submitting ? 0.6 : 1, cursor: submitting ? 'not-allowed' : 'pointer' }}>
                   {submitting ? 'Sending…' : 'Send Message'}
                 </button>
 

@@ -5,6 +5,7 @@
 // requests get a personal follow-up instead.
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { requireHuman } from '@/lib/turnstile';
 
 const ALERT_TO = 'tim@crestwelltravels.com';
 
@@ -13,6 +14,8 @@ const esc = (v: unknown) =>
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
+  const blocked = await requireHuman(request, body, 'signature_request');
+  if (blocked) return blocked;
   const { first_name, last_name, email, phone, budget, interest, occasion, referred, notes } = body;
 
   if (!first_name || !email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email))) {

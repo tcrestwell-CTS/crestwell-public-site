@@ -3,8 +3,11 @@ import { EmailField, useEmailValidation } from '@/components/EmailField';
 import { useState } from 'react';
 import Link from 'next/link';
 import { trackGenerateLead } from '@/lib/track-generate-lead';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 export default function WinPage() {
+  const [cfToken, setCfToken] = useState('');
+  const [cfReset, setCfReset] = useState(0);
   const [status, setStatus] = useState<'idle'|'loading'|'success'|'error'>('idle');
   const [error, setError] = useState('');
   const emailValidation = useEmailValidation();
@@ -22,10 +25,11 @@ export default function WinPage() {
     setStatus('loading');
     setError('');
     try {
+    setCfReset((n) => n + 1);
       const res = await fetch('/api/win-entry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, cf_turnstile_token: cfToken }),
       });
       if (!res.ok) {
         const d = await res.json();
@@ -221,7 +225,8 @@ export default function WinPage() {
             <p style={{ color: '#dc2626', fontSize: '0.85rem', margin: 0 }}>{error}</p>
           )}
 
-          <button type="submit" disabled={status === 'loading'} style={{
+          <div style={{ margin: '12px 0' }}><TurnstileWidget action="win_entry" onToken={setCfToken} resetSignal={cfReset} /></div>
+          <button type="submit" disabled={(status === 'loading') || !cfToken} style={{
             background: status === 'loading' ? '#9ca3af' : '#0D1B2A',
             color: 'white', padding: '14px', fontSize: '0.95rem', fontWeight: 700,
             border: 'none', borderRadius: 8, cursor: 'pointer', letterSpacing: '0.04em',

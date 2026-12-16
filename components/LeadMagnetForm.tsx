@@ -2,8 +2,11 @@
 import { useState } from 'react';
 import { EmailField, useEmailValidation } from '@/components/EmailField';
 import { trackGenerateLead } from '@/lib/track-generate-lead';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 export default function LeadMagnetForm({ city, cityName }: { city: string; cityName: string }) {
+  const [cfToken, setCfToken] = useState('');
+  const [cfReset, setCfReset] = useState(0);
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
@@ -17,10 +20,11 @@ export default function LeadMagnetForm({ city, cityName }: { city: string; cityN
     setError('');
 
     try {
+    setCfReset((n) => n + 1);
       const res = await fetch('/api/lead-magnet', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, city }),
+        body: JSON.stringify({ cf_turnstile_token: cfToken, name, email, city }),
       });
 
       if (!res.ok) {
@@ -76,9 +80,10 @@ export default function LeadMagnetForm({ city, cityName }: { city: string; cityN
             placeholder="your@email.com"
             label="Email Address"
           />
+        <div style={{ margin: '12px 0' }}><TurnstileWidget action="lead_magnet" onToken={setCfToken} resetSignal={cfReset} /></div>
         <button
           type="submit"
-          disabled={status === 'loading'}
+          disabled={(status === 'loading') || !cfToken}
           className="bg-slate-900 text-white px-6 py-3 rounded-md font-semibold hover:bg-slate-800 transition disabled:opacity-60 whitespace-nowrap"
         >
           {status === 'loading' ? 'Sending...' : 'Send Me the Guide'}

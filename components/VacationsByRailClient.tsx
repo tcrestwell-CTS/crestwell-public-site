@@ -6,6 +6,7 @@ import GYGWidget from '@/components/GYGWidget';
 import RailDeals from '@/components/RailDeals';
 import AmtrakScheduleSearch from '@/components/AmtrakScheduleSearch';
 import { trackGenerateLead } from '@/lib/track-generate-lead';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 
 const experiences = [
@@ -99,6 +100,8 @@ const types = [
 
 
 export default function VacationsByRailClient() {
+  const [cfToken, setCfToken] = useState('');
+  const [cfReset, setCfReset] = useState(0);
   const [modal, setModal] = useState<{ brochure: string; label: string } | null>(null);
   const [form, setForm] = useState({ name: '', email: '' });
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
@@ -106,10 +109,11 @@ export default function VacationsByRailClient() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setStatus('loading');
+    setCfReset((n) => n + 1);
     const res = await fetch('/api/rail-brochure', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: form.name, email: form.email, brochure: modal?.brochure }),
+      body: JSON.stringify({ cf_turnstile_token: cfToken, name: form.name, email: form.email, brochure: modal?.brochure }),
     });
     if (res.ok) {
       trackGenerateLead({
@@ -375,7 +379,8 @@ export default function VacationsByRailClient() {
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <input type="text" placeholder="Your name" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} style={{ padding: '11px 14px', border: '1px solid #d1d5db', borderRadius: 4, fontSize: '0.9rem', fontFamily: 'var(--font-body)' }} />
                   <input type="email" placeholder="Email address *" required value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} style={{ padding: '11px 14px', border: '1px solid #d1d5db', borderRadius: 4, fontSize: '0.9rem', fontFamily: 'var(--font-body)' }} />
-                  <button type="submit" disabled={status === 'loading'} style={{ background: 'var(--navy)', color: 'white', border: 'none', padding: '13px', borderRadius: 4, fontSize: '0.8rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: status === 'loading' ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>
+                  <div style={{ margin: '12px 0' }}><TurnstileWidget action="rail_brochure" onToken={setCfToken} resetSignal={cfReset} /></div>
+                  <button type="submit" disabled={(status === 'loading') || !cfToken} style={{ background: 'var(--navy)', color: 'white', border: 'none', padding: '13px', borderRadius: 4, fontSize: '0.8rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', cursor: status === 'loading' ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>
                     {status === 'loading' ? 'Sending...' : 'Send My Brochure →'}
                   </button>
                   {status === 'error' && <p style={{ color: '#dc2626', fontSize: '0.8rem', margin: 0 }}>Something went wrong — please try again.</p>}

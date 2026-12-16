@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireHuman } from '@/lib/turnstile';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -12,6 +13,8 @@ export async function OPTIONS() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    const blocked = await requireHuman(req, body, 'win_entry', { 'Access-Control-Allow-Origin': '*' });
+    if (blocked) return blocked;
     const { firstName, lastName, email, phone, city, partySize, destination, timeline, budget } = body;
 
     if (!email || !firstName) {

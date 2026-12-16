@@ -2,8 +2,11 @@
 import { useState } from "react";
 import { EmailField, useEmailValidation } from "@/components/EmailField";
 import { trackGenerateLead } from "@/lib/track-generate-lead";
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 export default function NewsletterSection() {
+  const [cfToken, setCfToken] = useState('');
+  const [cfReset, setCfReset] = useState(0);
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -16,10 +19,11 @@ export default function NewsletterSection() {
     setStatus("loading");
     setErrorMsg("");
     try {
+    setCfReset((n) => n + 1);
       const res = await fetch("/api/lead-magnet", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, name, city: "homepage" }),
+        body: JSON.stringify({ cf_turnstile_token: cfToken, email, name, city: "homepage" }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Something went wrong");
@@ -73,9 +77,10 @@ export default function NewsletterSection() {
             />
             <div style={{ display: "flex", gap: 10 }}>
               <EmailField value={email} onChange={v => { setEmail(v); emailValidation.validate(v); }} required placeholder="your@email.com" label="" />
+              <div style={{ margin: '12px 0' }}><TurnstileWidget action="lead_magnet" onToken={setCfToken} resetSignal={cfReset} /></div>
               <button
                 type="submit"
-                disabled={status === "loading"}
+                disabled={(status === "loading") || !cfToken}
                 style={{ padding: "12px 24px", background: "var(--gold)", color: "var(--navy)", border: "none", fontWeight: 700, fontSize: "0.85rem", cursor: "pointer", letterSpacing: "0.05em", textTransform: "uppercase", opacity: status === "loading" ? 0.7 : 1, whiteSpace: "nowrap" }}
               >
                 {status === "loading" ? "Sending..." : "Send My Guide"}

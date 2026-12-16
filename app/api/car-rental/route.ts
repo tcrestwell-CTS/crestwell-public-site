@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { requireHuman } from '@/lib/turnstile';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    const blocked = await requireHuman(req, body, 'car_rental');
+    if (blocked) return blocked;
     const {
       tripType, pickupLocation, dropoffLocation, pickupDate, pickupTime,
       returnDate, returnTime, vehicleClass, provider, driverName, driverEmail,

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
+import { requireHuman } from '@/lib/turnstile';
 
 export async function POST(request: NextRequest) {
   const resend = new Resend(process.env.RESEND_API_KEY);
@@ -10,6 +11,8 @@ export async function POST(request: NextRequest) {
   );
 
   const body = await request.json();
+  const blocked = await requireHuman(request, body, 'contact');
+  if (blocked) return blocked;
   const { name, email, phone, subject, message } = body;
 
   if (!name || !email || !message) {

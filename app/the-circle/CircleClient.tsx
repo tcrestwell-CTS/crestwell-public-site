@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { EmailField, useEmailValidation } from '@/components/EmailField';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 const BENEFITS = [
   { icon: '🚢', title: 'First Access', desc: 'Every Crestwell-hosted group trip before public release. Always.' },
@@ -28,6 +29,8 @@ const FAQS = [
 ];
 
 export default function CircleClient() {
+  const [cfToken, setCfToken] = useState('');
+  const [cfReset, setCfReset] = useState(0);
   const emailValidation = useEmailValidation();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -53,10 +56,11 @@ export default function CircleClient() {
     if (!name || !email || emailValidation.state === 'invalid') return;
     setSubmitting(true);
     setErr('');
+    setCfReset((n) => n + 1);
     fetch('/api/circle-join', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, source: 'landing_page', founding_member: true }),
+      body: JSON.stringify({ cf_turnstile_token: cfToken, name, email, source: 'landing_page', founding_member: true }),
     })
       .then(r => r.json().then(d => ({ ok: r.ok, d })))
       .then(({ ok, d }) => {
@@ -123,7 +127,8 @@ export default function CircleClient() {
                 <EmailField value={email} onChange={setEmail} required placeholder="Your email address"
                   inputStyle={{ ...inputSt, paddingRight: 44 }} labelStyle={{ display: 'none' }} />
                 {err && <p style={{ fontSize: '0.82rem', color: '#fca5a5', fontFamily: 'var(--font-body)' }}>{err}</p>}
-                <button onClick={doJoin} disabled={!name || !email || emailValidation.state === 'invalid' || submitting}
+                <div style={{ margin: '12px 0' }}><TurnstileWidget action="circle_join" onToken={setCfToken} resetSignal={cfReset} /></div>
+                <button onClick={doJoin} disabled={(!name || !email || emailValidation.state === 'invalid' || submitting) || !cfToken}
                   style={{ padding: '14px', background: !name || !email || submitting ? 'rgba(201,168,76,0.4)' : 'var(--gold)', color: 'var(--navy)', border: 'none', borderRadius: 8, cursor: !name || !email || submitting ? 'not-allowed' : 'pointer', fontSize: '0.85rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', fontFamily: 'var(--font-body)' }}>
                   {submitting ? 'Joining...' : 'Join the Circle →'}
                 </button>
@@ -249,7 +254,8 @@ export default function CircleClient() {
               <EmailField value={email} onChange={setEmail} required placeholder="Your email address"
                 inputStyle={{ ...inputSt, paddingRight: 44 }} labelStyle={{ display: 'none' }} />
               {err && <p style={{ fontSize: '0.82rem', color: '#fca5a5', fontFamily: 'var(--font-body)' }}>{err}</p>}
-              <button onClick={doJoin} disabled={!name || !email || emailValidation.state === 'invalid' || submitting}
+              <div style={{ margin: '12px 0' }}><TurnstileWidget action="circle_join" onToken={setCfToken} resetSignal={cfReset} /></div>
+              <button onClick={doJoin} disabled={(!name || !email || emailValidation.state === 'invalid' || submitting) || !cfToken}
                 style={{ padding: '14px', background: !name || !email || submitting ? 'rgba(201,168,76,0.4)' : 'var(--gold)', color: 'var(--navy)', border: 'none', borderRadius: 8, cursor: !name || !email || submitting ? 'not-allowed' : 'pointer', fontSize: '0.85rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', fontFamily: 'var(--font-body)' }}>
                 {submitting ? 'Joining...' : 'Join the Circle →'}
               </button>
