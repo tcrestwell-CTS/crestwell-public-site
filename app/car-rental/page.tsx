@@ -446,9 +446,9 @@ export default function CarRentalPage() {
               <textarea placeholder="e.g. GPS unit, child seat, accessibility needs, preferred pickup spot..." style={{ ...inputSt, minHeight: 90, resize: 'vertical' }} value={form.notes} onChange={e => set('notes', e.target.value)} />
             </div>
 
+            <div style={{ margin: '12px 0' }}><TurnstileWidget action="car_rental" onToken={setCfToken} resetSignal={cfReset} /></div>
             <div style={{ display: 'flex', gap: 12 }}>
               <button onClick={() => setStep(2)} style={btnBk}>&#x2190; Back</button>
-              <div style={{ margin: '12px 0' }}><TurnstileWidget action="car_rental" onToken={setCfToken} resetSignal={cfReset} /></div>
               <button onClick={doSubmit} disabled={(!step3Valid || submitting) || !cfToken} style={{ ...btnNav(step3Valid && !submitting), flex: 1 }}>
                 {submitting ? 'Submitting...' : 'Submit Rental Request'}
               </button>

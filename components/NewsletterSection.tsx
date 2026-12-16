@@ -75,9 +75,9 @@ export default function NewsletterSection() {
               placeholder="First name (optional)"
               style={{ padding: "12px 16px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "white", fontSize: "0.9rem", outline: "none" }}
             />
+            <div style={{ margin: '12px 0' }}><TurnstileWidget action="lead_magnet" onToken={setCfToken} resetSignal={cfReset} /></div>
             <div style={{ display: "flex", gap: 10 }}>
               <EmailField value={email} onChange={v => { setEmail(v); emailValidation.validate(v); }} required placeholder="your@email.com" label="" />
-              <div style={{ margin: '12px 0' }}><TurnstileWidget action="lead_magnet" onToken={setCfToken} resetSignal={cfReset} /></div>
               <button
                 type="submit"
                 disabled={(status === "loading") || !cfToken}

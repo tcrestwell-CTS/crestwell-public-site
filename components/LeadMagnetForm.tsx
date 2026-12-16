@@ -72,6 +72,7 @@ export default function LeadMagnetForm({ city, cityName }: { city: string; cityN
         placeholder="Your first name (optional)"
         className="w-full px-4 py-3 rounded-md border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400"
       />
+      <div style={{ margin: '12px 0' }}><TurnstileWidget action="lead_magnet" onToken={setCfToken} resetSignal={cfReset} /></div>
       <div className="flex flex-col sm:flex-row gap-3">
         <EmailField
             value={email}
@@ -80,7 +81,6 @@ export default function LeadMagnetForm({ city, cityName }: { city: string; cityN
             placeholder="your@email.com"
             label="Email Address"
           />
-        <div style={{ margin: '12px 0' }}><TurnstileWidget action="lead_magnet" onToken={setCfToken} resetSignal={cfReset} /></div>
         <button
           type="submit"
           disabled={(status === 'loading') || !cfToken}
