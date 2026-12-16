@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Script from 'next/script';
 import { STRIPE_PK } from '@/lib/stripeConfig';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 // IP logging helper — fire-and-forget, never blocks payment
 function logIp(page: string, outcome: string, extras: Record<string, unknown> = {}) {
@@ -77,6 +78,8 @@ function SuccessScreen({ amount, method, name }: { amount: number; method: strin
 // ─── Main page ────────────────────────────────────────────────────────────────
 export default function PublicPayPage() {
   const [tab, setTab] = useState<Tab>('stripe');
+  const [cfToken, setCfToken] = useState('');
+  const [cfReset, setCfReset] = useState(0);
   const [amount, setAmount] = useState('');
   const [tripId, setTripId] = useState('');
   const [tripPaymentId, setTripPaymentId] = useState(''); // CRM trip_payment.id from agent deep link
@@ -247,7 +250,7 @@ export default function PublicPayPage() {
   // (cards, Link), while still correctly redirecting for methods that do.
   const handleStripe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (amountCents < 50) { setError('Minimum payment is $0.50'); return; }
+    if (amountCents < 100) { setError('Minimum payment is $1.00'); return; }
     if (!name || !email) { setError('Name and email are required'); return; }
     if (!elementsRef.current) { setError('Payment form is still loading. Please try again.'); return; }
     setStatus('processing'); setError('');
@@ -255,24 +258,22 @@ export default function PublicPayPage() {
       const { error: submitErr } = await elementsRef.current.submit();
       if (submitErr) throw new Error(submitErr.message);
 
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/create-payment-intent`, {
+      setCfReset((n) => n + 1);
+      const res = await fetch('/api/pay/intent', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          amount_cents: calcStripeTotal(amountCents),
+          amount_cents: amountCents,
           customer_name: name, customer_email: email,
           customer_phone: phone,
           booking_ref: bookingRef,
           trip_name: useGroupTrip && selectedTrip ? selectedTrip.name : tripName,
-          payment_type: tripPaymentId ? 'trip_installment' : 'deposit',
-          notes: useGroupTrip ? `Group deposit: ${persons} persons` : 'Public deposit link',
-          // CRM IDs — from agent deep link or group trip selector
-          ...(tripPaymentId ? { trip_payment_id: tripPaymentId } : {}),
-          ...(tripPaymentId ? { trip_id: tripId } : (useGroupTrip && selectedTrip?.id ? { trip_id: selectedTrip.id } : {})),
+          notes: useGroupTrip ? `Group deposit: ${persons} persons` : 'Public deposit',
+          cf_turnstile_token: cfToken,
         }),
       });
       const { clientSecret, error: fnErr } = await res.json();
-      if (fnErr) throw new Error(fnErr);
+      if (fnErr || !clientSecret) throw new Error(fnErr || 'Could not start the payment. Please try again.');
 
       const { error: stripeErr, paymentIntent } = await stripeRef.current.confirmPayment({
         elements: elementsRef.current,
@@ -691,7 +692,8 @@ export default function PublicPayPage() {
                   </div>
                 )}
                 {error && <div style={{ background: '#fef2f2', border: '1px solid #fecaca', padding: '10px 14px', marginBottom: 14, fontSize: '0.82rem', color: '#dc2626' }}>{error}</div>}
-                <button type="submit" disabled={status === 'processing' || !stripeReady || amountCents < 50} className="btn-primary"
+                <div style={{ margin: '12px 0' }}><TurnstileWidget action="pay" onToken={setCfToken} resetSignal={cfReset} /></div>
+                <button type="submit" disabled={status === 'processing' || !stripeReady || amountCents < 100 || !cfToken} className="btn-primary"
                   style={{ width: '100%', border: 'none', cursor: 'pointer', fontSize: '0.875rem', padding: '13px', opacity: status === 'processing' || !stripeReady || amountCents < 50 ? 0.6 : 1 }}>
                   {status === 'processing' ? 'Processing…' : `Pay ${amountCents > 0 ? formatCents(calcStripeTotal(amountCents)) : 'Securely'}`}
                 </button>
