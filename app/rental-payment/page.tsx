@@ -9,8 +9,9 @@ import {
   useElements,
 } from "@stripe/react-stripe-js";
 import { createClient } from "@supabase/supabase-js";
+import { STRIPE_PK } from "@/lib/stripeConfig";
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
+const stripePromise = STRIPE_PK ? loadStripe(STRIPE_PK) : null;
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!

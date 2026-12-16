@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Script from 'next/script';
 import TokenGate, { type TokenData } from '@/components/TokenGate';
+import { STRIPE_PK } from '@/lib/stripeConfig';
 
 declare global {
   interface Window { StripeInstance: any; }
@@ -11,7 +12,6 @@ declare global {
 
 
 // ─── Constants ───────────────────────────────────────────────────────────────
-const STRIPE_PK = 'pk_live_51RrgVIPJljF0WNcYMZK3XH5QGmffC4LsV0e8EdSglGdrD8SlY9akQwJhBO8N2d87i574E3ONKvbsabfgKc3SDSq500gJ96MghZ';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -206,7 +206,7 @@ function FinancingApplicationInner({ tokenData }: { tokenData: TokenData; token:
   // Mount Stripe element when on step 6
   useEffect(() => {
     if (step !== 6) return;
-    if (!window.StripeInstance) return;
+    if (!window.StripeInstance || !STRIPE_PK) return;
     if (!stripeRef.current) stripeRef.current = window.StripeInstance(STRIPE_PK);
     if (cardRef.current) return;
     const elements = stripeRef.current.elements();

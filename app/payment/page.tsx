@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Script from 'next/script';
 import TokenGate, { type TokenData } from '@/components/TokenGate';
 import { gaOnce } from '@/lib/ga';
+import { STRIPE_PK } from '@/lib/stripeConfig';
 
 // IP logging helper — fire-and-forget, never blocks payment
 function logIp(page: string, outcome: string, extras: Record<string, unknown> = {}) {
@@ -31,7 +32,6 @@ const PACKAGES = [
 ];
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const STRIPE_PK = 'pk_live_51RrgVIPJljF0WNcYMZK3XH5QGmffC4LsV0e8EdSglGdrD8SlY9akQwJhBO8N2d87i574E3ONKvbsabfgKc3SDSq500gJ96MghZ';
 const SITE_DOMAIN = 'https://crestwellgetaways.com';
 
 function formatCents(cents: number) {
@@ -181,7 +181,7 @@ function PaymentPageInner({ tokenData, token }: { tokenData: TokenData; token: s
       if (planCardRef.current) { planCardRef.current.unmount(); planCardRef.current = null; setPlanCardReady(false); }
       return;
     }
-    if (!window.StripeInstance) return;
+    if (!window.StripeInstance || !STRIPE_PK) return;
     if (!stripeRef.current) stripeRef.current = window.StripeInstance(STRIPE_PK);
     if (planCardRef.current) return;
     const elements = stripeRef.current.elements();
@@ -191,7 +191,7 @@ function PaymentPageInner({ tokenData, token }: { tokenData: TokenData; token: s
   }, [tab]);
 
   const mountStripe = () => {
-    if (!window.StripeInstance) return;
+    if (!window.StripeInstance || !STRIPE_PK) return;
     if (!stripeRef.current) {
       stripeRef.current = window.StripeInstance(STRIPE_PK);
     }

@@ -12,7 +12,11 @@ export async function POST(req: Request) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   );
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? '');
+  if (!process.env.STRIPE_SECRET_KEY) {
+    console.error('[rental-payment] STRIPE_SECRET_KEY is not set');
+    return NextResponse.json({ error: 'Payments are temporarily unavailable.' }, { status: 503 });
+  }
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
   const resend = new Resend(process.env.RESEND_API_KEY);
 
   try {
