@@ -27,9 +27,7 @@ const AFFIRM_FIXED    = 30;
 // ─── Group trip packages ─────────────────────────────────────────────────────
 const GROUP_TRIPS = [
   { id: 'stuffed-sailing', name: 'Stuffed & Sailing — Valiant Lady Nov 2027', depositPerPerson: 50000 },  // $500
-  { id: 'bsc-cobb', name: 'BSC for Cobb County Cruise', depositPerPerson: 25000 },  // $250
-  { id: 'angels-first', name: "Angels First Cruise", depositPerPerson: 15000 },       // $150
-  { id: 'claires-60th', name: "Claire's 60th Birthday Celebration", depositPerPerson: 35000 },  // $350
+  { id: 'wamsley-bridal-party', name: 'Wamsley Bridal Party', depositPerPerson: 50000 },  // $500
 ];
 
 function formatCents(cents: number) {
