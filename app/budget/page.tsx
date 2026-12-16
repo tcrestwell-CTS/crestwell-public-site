@@ -468,7 +468,7 @@ export default function BudgetCalculatorPage() {
                   Request Free Quote
                 </Link>
                 <Link
-                  href="/payment"
+                  href="/pay"
                   style={{
                     display: 'block', textAlign: 'center', textDecoration: 'none',
                     padding: '11px', fontSize: '0.68rem', letterSpacing: '0.1em',

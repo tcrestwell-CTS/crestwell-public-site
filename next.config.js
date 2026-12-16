@@ -32,6 +32,11 @@ const nextConfig = {
   compress: true,
   generateEtags: true,
 
+  // The old /payment page was removed; send old links to the client payment page.
+  async redirects() {
+    return [{ source: '/payment', destination: '/pay', permanent: false }];
+  },
+
   // Allow /display page to be embedded in Look Digital Signage (iframe)
   async headers() {
     return [
