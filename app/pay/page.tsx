@@ -27,7 +27,7 @@ const AFFIRM_FIXED    = 30;
 // ─── Group trip packages ─────────────────────────────────────────────────────
 const GROUP_TRIPS = [
   { id: 'stuffed-sailing', name: 'Stuffed & Sailing — Valiant Lady Nov 2027', depositPerPerson: 50000 },  // $500
-  { id: 'wamsley-bridal-party', name: 'Wamsley Bridal Party', depositPerPerson: 50000 },  // $500
+  { id: 'wamsley-bridal-party', name: 'Wamsley Bridal Party', depositPerPerson: 25000 },  // $250
 ];
 
 function formatCents(cents: number) {
