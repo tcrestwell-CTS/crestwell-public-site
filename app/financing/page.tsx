@@ -3,7 +3,9 @@ import { Suspense, useRef, useEffect } from 'react';
 import { useState } from 'react';
 import Link from 'next/link';
 import Script from 'next/script';
+import { useSearchParams } from 'next/navigation';
 import TokenGate, { type TokenData } from '@/components/TokenGate';
+import FinancingInfo from '@/components/FinancingInfo';
 import { STRIPE_PK } from '@/lib/stripeConfig';
 
 declare global {
@@ -897,6 +899,9 @@ function FinancingApplicationInner({ tokenData }: { tokenData: TokenData; token:
 
 
 function FinancingPageWithGate() {
+  const params = useSearchParams();
+  // No personal link: show the public page instead of an "invalid link" error.
+  if (!params?.get('token') && !params?.get('d')) return <FinancingInfo />;
   return (
     <TokenGate linkType="financing">
       {(tokenData, token) => <FinancingApplicationInner tokenData={tokenData} token={token} />}
